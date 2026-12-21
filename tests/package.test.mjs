@@ -60,3 +60,11 @@ test('depth cache coalesces, retains prepared frames, and isolates provider iden
   const pending = createDepthProvider(async () => ({ data: { ...data, progress: { ready: 1, preparing: 1, unavailable: 0 } } }))
   assert.notEqual(await pending(view, signal()), await pending(view, signal()))
 })
+
+test('depth zoom anchors, bubble area and logarithmic contrast preserve the previous model', async () => {
+  const { bubbleRadius, clampTime, intensity, transform } = await import('../dist/market-depth/viewport.js')
+  assert.deepEqual(transform([100, 200], .5, .2), [110, 160])
+  assert.deepEqual(clampTime([0, 100000], [40000, 200000], 50000), [40000, 90000])
+  assert.equal(bubbleRadius(4, 10) ** 2 / bubbleRadius(1, 10) ** 2, 4)
+  assert.ok(intensity(.1, 1, true, 1) > intensity(.1, 1, false, 1))
+})

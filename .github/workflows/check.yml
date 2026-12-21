@@ -16,6 +16,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck && npm test && npm run build:gallery
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/test-pack.sh
       - run: |
           cd chart-engine
           cargo fmt --all --check

@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+
+const port = 0
+const root = process.argv[2] || process.cwd()
+const gallery = root !== process.cwd()
+const server = await preview({
+  root, configFile: false, build: { outDir: gallery ? 'dist-gallery' : 'dist' },
+  preview: { host: '127.0.0.1', port },
+})
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  const errors = []
+  const assets = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  page.on('response', response => {
+    if (response.url().match(/\.(wasm|woff2)$/)) assets.push([response.url(), response.status()])
+  })
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`)
+  const canvas = page.getByRole('img', { name: 'Market Depth in UTC' })
+  await canvas.waitFor()
+  await page.waitForFunction(() => {
+    const canvases = [...document.querySelectorAll('canvas')]
+    const depth = canvases.find(node => node.getAttribute('aria-label') === 'Market Depth in UTC')
+    return canvases.length >= 5 && depth?.getContext('2d').getImageData(20, 20, 1, 1).data[3] === 255
+  })
+  if (gallery) {
+    await page.getByRole('combobox', { name: 'Price overlay' }).selectOption('candles')
+    await page.getByRole('checkbox', { name: 'Executed trades' }).uncheck()
+    await page.getByRole('combobox', { name: 'Theme' }).selectOption('blue')
+    await page.getByRole('button', { name: 'Zoom time' }).click()
+    await page.getByText('Updating view', { exact: true }).waitFor()
+    await page.getByText('Updating view', { exact: true }).waitFor({ state: 'hidden' })
+    await canvas.hover({ position: { x: 650, y: 120 } })
+    await page.mouse.wheel(0, -180)
+    await page.getByText('Updating view', { exact: true }).waitFor()
+    await page.getByText('Updating view', { exact: true }).waitFor({ state: 'hidden' })
+    await page.getByRole('button', { name: 'Reset Market Depth' }).click()
+  }
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.waitForFunction(() => document.querySelector('[aria-label="Market Depth in UTC"]').getBoundingClientRect().width <= 390)
+  assert.ok(assets.some(([url, status]) => url.endsWith('.wasm') && status === 200), JSON.stringify(assets))
+  assert.ok(assets.some(([url, status]) => url.endsWith('.woff2') && status === 200), JSON.stringify(assets))
+  assert.deepEqual(errors, [])
+  console.log(JSON.stringify({ root, assets, canvases: await page.locator('canvas').count(), errors }))
+} finally {
+  await browser.close()
+  await server.close()
+}
