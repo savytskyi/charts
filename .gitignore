@@ -1,0 +1,6 @@
+/node_modules/
+/dist/
+/dist-gallery/
+/chart-engine/target/
+*.tgz
+*.tsbuildinfo

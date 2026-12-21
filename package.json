@@ -1,0 +1,226 @@
+{
+  "name": "@savytskyi/charts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Canvas and WebAssembly charts for React",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "dist",
+    "licenses",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./components/ChartFrame": {
+      "types": "./dist/components/ChartFrame.d.ts",
+      "default": "./dist/components/ChartFrame.js"
+    },
+    "./components/ConfiguredChart": {
+      "types": "./dist/components/ConfiguredChart.d.ts",
+      "default": "./dist/components/ConfiguredChart.js"
+    },
+    "./core/align": {
+      "types": "./dist/core/align.d.ts",
+      "default": "./dist/core/align.js"
+    },
+    "./core/asof": {
+      "types": "./dist/core/asof.d.ts",
+      "default": "./dist/core/asof.js"
+    },
+    "./core/columns": {
+      "types": "./dist/core/columns.d.ts",
+      "default": "./dist/core/columns.js"
+    },
+    "./core/config": {
+      "types": "./dist/core/config.d.ts",
+      "default": "./dist/core/config.js"
+    },
+    "./core/format": {
+      "types": "./dist/core/format.d.ts",
+      "default": "./dist/core/format.js"
+    },
+    "./core/matrix": {
+      "types": "./dist/core/matrix.d.ts",
+      "default": "./dist/core/matrix.js"
+    },
+    "./core/ranges": {
+      "types": "./dist/core/ranges.d.ts",
+      "default": "./dist/core/ranges.js"
+    },
+    "./core/resolve": {
+      "types": "./dist/core/resolve.d.ts",
+      "default": "./dist/core/resolve.js"
+    },
+    "./core/returns": {
+      "types": "./dist/core/returns.d.ts",
+      "default": "./dist/core/returns.js"
+    },
+    "./core/rows": {
+      "types": "./dist/core/rows.d.ts",
+      "default": "./dist/core/rows.js"
+    },
+    "./core/seasonality": {
+      "types": "./dist/core/seasonality.d.ts",
+      "default": "./dist/core/seasonality.js"
+    },
+    "./core/statistics": {
+      "types": "./dist/core/statistics.d.ts",
+      "default": "./dist/core/statistics.js"
+    },
+    "./core/store": {
+      "types": "./dist/core/store.d.ts",
+      "default": "./dist/core/store.js"
+    },
+    "./core/theme": {
+      "types": "./dist/core/theme.d.ts",
+      "default": "./dist/core/theme.js"
+    },
+    "./core/time": {
+      "types": "./dist/core/time.d.ts",
+      "default": "./dist/core/time.js"
+    },
+    "./core/types": {
+      "types": "./dist/core/types.d.ts",
+      "default": "./dist/core/types.js"
+    },
+    "./core/value-format": {
+      "types": "./dist/core/value-format.d.ts",
+      "default": "./dist/core/value-format.js"
+    },
+    "./engine/controller/chart-controller": {
+      "types": "./dist/engine/controller/chart-controller.d.ts",
+      "default": "./dist/engine/controller/chart-controller.js"
+    },
+    "./engine/controller/line-chart": {
+      "types": "./dist/engine/controller/line-chart.d.ts",
+      "default": "./dist/engine/controller/line-chart.js"
+    },
+    "./engine/controller/matrix-heatmap": {
+      "types": "./dist/engine/controller/matrix-heatmap.d.ts",
+      "default": "./dist/engine/controller/matrix-heatmap.js"
+    },
+    "./engine/controller/statistical-chart": {
+      "types": "./dist/engine/controller/statistical-chart.d.ts",
+      "default": "./dist/engine/controller/statistical-chart.js"
+    },
+    "./engine/core/columns": {
+      "types": "./dist/engine/core/columns.d.ts",
+      "default": "./dist/engine/core/columns.js"
+    },
+    "./engine/core/protocol": {
+      "types": "./dist/engine/core/protocol.d.ts",
+      "default": "./dist/engine/core/protocol.js"
+    },
+    "./engine/link": {
+      "types": "./dist/engine/link.d.ts",
+      "default": "./dist/engine/link.js"
+    },
+    "./engine/render/matrix-colors": {
+      "types": "./dist/engine/render/matrix-colors.d.ts",
+      "default": "./dist/engine/render/matrix-colors.js"
+    },
+    "./engine/session-axis": {
+      "types": "./dist/engine/session-axis.d.ts",
+      "default": "./dist/engine/session-axis.js"
+    },
+    "./engine/wasm": {
+      "types": "./dist/engine/wasm.d.ts",
+      "default": "./dist/engine/wasm.js"
+    },
+    "./sync": {
+      "types": "./dist/sync.d.ts",
+      "default": "./dist/sync.js"
+    },
+    "./views/CategoryView": {
+      "types": "./dist/views/CategoryView.d.ts",
+      "default": "./dist/views/CategoryView.js"
+    },
+    "./views/ComparisonChart": {
+      "types": "./dist/views/ComparisonChart.d.ts",
+      "default": "./dist/views/ComparisonChart.js"
+    },
+    "./views/MatrixChart": {
+      "types": "./dist/views/MatrixChart.d.ts",
+      "default": "./dist/views/MatrixChart.js"
+    },
+    "./views/OhlcvChart": {
+      "types": "./dist/views/OhlcvChart.d.ts",
+      "default": "./dist/views/OhlcvChart.js"
+    },
+    "./views/RowsChart": {
+      "types": "./dist/views/RowsChart.d.ts",
+      "default": "./dist/views/RowsChart.js"
+    },
+    "./views/ScatterRowsChart": {
+      "types": "./dist/views/ScatterRowsChart.d.ts",
+      "default": "./dist/views/ScatterRowsChart.js"
+    },
+    "./views/StatisticalChart": {
+      "types": "./dist/views/StatisticalChart.d.ts",
+      "default": "./dist/views/StatisticalChart.js"
+    },
+    "./views/TimeSeriesView": {
+      "types": "./dist/views/TimeSeriesView.d.ts",
+      "default": "./dist/views/TimeSeriesView.js"
+    },
+    "./views/datasets": {
+      "types": "./dist/views/datasets.d.ts",
+      "default": "./dist/views/datasets.js"
+    },
+    "./market-depth": {
+      "types": "./dist/market-depth/index.d.ts",
+      "default": "./dist/market-depth/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./standalone.css": "./dist/standalone.css",
+    "./engine/wasm/chart_wasm_bg.wasm": "./dist/engine/wasm/chart_wasm_bg.wasm",
+    "./engine/wasm/BUILD_INFO.json": "./dist/engine/wasm/BUILD_INFO.json",
+    "./licenses/*": "./licenses/*",
+    "./package.json": "./package.json",
+    "./engine/wasm/chart_wasm": {
+      "types": "./dist/engine/wasm/chart_wasm.d.ts",
+      "default": "./dist/engine/wasm/chart_wasm.js"
+    },
+    "./engine/controller/wheel": {
+      "types": "./dist/engine/controller/wheel.d.ts",
+      "default": "./dist/engine/controller/wheel.js"
+    },
+    "./examples": {
+      "types": "./dist/gallery/fixtures.d.ts",
+      "default": "./dist/gallery/fixtures.js"
+    }
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json && node scripts/assets.mjs && tailwindcss -i ./src/standalone.css -o ./dist/standalone.css --minify",
+    "build:gallery": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepack": "npm run build && bash chart-engine/build.sh --check"
+  },
+  "devDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.8.3",
+    "vite": "^7.3.8",
+    "playwright": "^1.66.0"
+  }
+}

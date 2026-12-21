@@ -1,0 +1,35 @@
+@font-face {
+  font-family: "Noto Sans";
+  src: url('./NotoSans-Regular-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Dashboard styling for the DOM the chart engine creates (matrix and statistical charts, markers, history brush).
+   Canvas colors come from the theme objects in core/theme.ts. */
+
+.oil-chart-engine { color: rgb(var(--color-subtle, 201 205 211)); font-size: 12px; }
+.oil-chart-engine button,
+.chart-history-brush button {
+  border: 1px solid rgb(var(--color-edge, 43 46 50)); border-radius: var(--radius-panel, 4px); background: transparent; color: rgb(var(--color-muted, 147 153 161)); min-height: var(--size-segment, 1.5rem); padding: 2px 7px; font-size: 11px;
+}
+.oil-chart-engine button:hover,
+.chart-history-brush button:hover { color: rgb(var(--color-foreground, 229 231 235)); background: rgb(var(--color-hover, 40 43 48)); }
+.oil-chart-engine button[aria-pressed='true'] { border-color: rgb(var(--color-accent, 234 179 8) / .55); color: rgb(var(--color-accent-text, 243 203 86)); background: rgb(var(--color-accent, 234 179 8) / .10); }
+.oil-chart-engine .matrix-chart { display: grid; gap: 8px; }
+.oil-chart-engine .matrix-legend,
+.oil-chart-engine .statistical-legend { color: rgb(var(--color-muted, 147 153 161)); font-size: 11px; }
+.oil-chart-engine .matrix-status,
+.oil-chart-engine .statistical-status { color: rgb(var(--color-muted, 147 153 161)); font-size: 11px; margin: 0; }
+.oil-chart-engine .matrix-plot:focus-visible,
+.oil-chart-engine .statistical-plot:focus-visible,
+.oil-chart-engine [role='group']:focus-visible { outline: 1px solid rgb(var(--color-accent, 234 179 8)); outline-offset: 1px; }
+.chart-history-brush {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 4px 0 0; padding: 4px 6px;
+  border: 1px solid rgb(var(--color-edge, 43 46 50)); border-radius: var(--radius-panel, 4px); color: rgb(var(--color-muted, 147 153 161)); font-size: 11px;
+}
+.chart-history-brush legend { padding: 0 4px; color: rgb(var(--color-subtle, 201 205 211)); }
+.chart-history-brush label { display: inline-flex; align-items: center; gap: 6px; }
+.chart-history-brush input[type='range'] { width: min(16rem, 40vw); accent-color: rgb(var(--color-accent, 234 179 8)); }
+.chart-history-brush span { font-family: "IBM Plex Mono", ui-monospace, monospace; color: rgb(var(--color-foreground, 229 231 235)); }

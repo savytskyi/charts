@@ -1,0 +1,24 @@
+/* Import alongside styles.css in apps without Research's chart utilities. */
+@tailwind base;
+@tailwind utilities;
+
+.savytskyi-charts {
+  --color-ink: 17 18 20;
+  --color-panel: 24 26 29;
+  --color-edge: 43 46 50;
+  --color-hover: 40 43 48;
+  --color-subtle: 201 205 211;
+  --color-muted: 147 153 161;
+  --color-foreground: 229 231 235;
+  --color-accent: 234 179 8;
+  --color-accent-text: 243 203 86;
+  --radius-panel: 4px;
+  --space-stack: .625rem;
+  --space-panel: .875rem;
+  --size-segment: 1.5rem;
+}
+.savytskyi-charts :where(button, fieldset, section, p, h2, h3, ul) { margin: 0; }
+.savytskyi-charts :where(button, fieldset) { border-color: rgb(var(--color-edge)); font: inherit; }
+.savytskyi-charts :where(button) { background: transparent; color: inherit; cursor: pointer; }
+.savytskyi-charts :where(.research-segment) { min-height: var(--size-segment); }
+.savytskyi-charts :where(*, *::before, *::after) { box-sizing: border-box; border-style: solid; border-width: 0; }

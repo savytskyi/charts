@@ -1,0 +1,27 @@
+name: Check Charts
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck && npm test && npm run build:gallery
+      - run: |
+          cd chart-engine
+          cargo fmt --all --check
+          cargo test --workspace --locked
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo install wasm-bindgen-cli --version 0.2.130 --locked
+          ./build.sh --force
+          git diff --exit-code -- ../src/engine/wasm
+      - run: npm pack --dry-run --json

@@ -1,0 +1,8 @@
+{
+  "sourceHash": "df4fac9324d60b03c533d3c257403705197bc6dd37df3050244f973938fcbd1e",
+  "wasmSha256": "3c1ce4245052cb288deab28f7050c5fc4cbf5e597d8902f8e9974ca6aafe0c5c",
+  "artifactsSha256": "1d5fa0d38db18fad56bc90fa9d91823ca758be919eb6b011bdec4571ad0e0089",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "wasmBindgen": "wasm-bindgen 0.2.130",
+  "command": "chart-engine/build.sh"
+}

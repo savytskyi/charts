@@ -1,0 +1,17 @@
+[package]
+name = "chart-core"
+description = "pure chart model (series, time axis, scales, viewport, LOD, geometry, hit-testing)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+
+# Must stay free of browser, Axum, Postgres, provider and platform dependencies.
+[dependencies]
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true
