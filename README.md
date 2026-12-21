@@ -20,6 +20,8 @@ export function Example() {
 
 [API and prepared Market Depth data](docs/api.md)
 
+## Local development
+
 Run `npm ci`, then `npm run dev` for the standalone synthetic gallery.
 `npm test` exercises the ESM distribution. `npm pack` checks the WASM stamp
 and builds the installable tarball. For the Rust core, see
@@ -29,3 +31,18 @@ The package requires a bundler that handles `new URL(asset, import.meta.url)`.
 The JavaScript bridge initializes WebAssembly when a chart mounts. JavaScript
 exports can also be imported during server-side rendering. Import the CSS
 explicitly at the application entry.
+
+For Research development, place this checkout beside the Research
+checkout as `charts/` and run the following from Research's `frontend/`
+after the pinned dependency is available on npm.
+
+```sh
+npm ci
+SR_SCHEDULER=0 SR_CRYPTO_LIVE=0 LOCAL_CHARTS_PATH=../../charts npm run dev
+```
+
+Set `LOCAL_CHARTS_PATH=../../charts` in Research's `frontend/.env.local` to
+keep the override across sessions. Vite uses the same package imports and
+hot-reloads Charts source. The path is relative to Research's `frontend/`.
+Research's type checker uses the installed package declarations. Production
+builds use the pinned npm package. See [the charting boundary](AGENTS.md).
