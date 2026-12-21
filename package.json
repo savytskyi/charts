@@ -218,7 +218,8 @@
     "build:gallery": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "npm run build && node --test tests/*.test.mjs",
-    "prepack": "npm run build && bash chart-engine/build.sh --check"
+    "prepack": "npm run build && bash chart-engine/build.sh --check",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
     "react": "^19.2.0",

@@ -13,3 +13,20 @@ main .controls button, main select { background: #202226; border: 1px solid #626
 main[data-accent='blue'] { --color-accent: 59 130 246; --color-accent-text: 141 181 252; }
 main[data-accent='green'] { --color-accent: 34 197 94; --color-accent-text: 116 220 153; }
 main :is(input, select) { accent-color: rgb(var(--color-accent)); }
+main > [data-example] { margin: 16px 0; }
+.depth-plot { border-radius: 4px; background: rgb(var(--color-panel)); }
+html[data-theme='light'] [data-example='market-depth'] {
+  --color-ink: 240 244 248;
+  --color-panel: 249 251 253;
+  --color-edge: 193 204 215;
+  --color-hover: 228 235 241;
+  --color-subtle: 55 68 82;
+  --color-muted: 79 92 107;
+  --color-foreground: 36 45 56;
+  --color-accent-text: 133 83 11;
+}
+html[data-theme='light'] :is([data-example='market-depth'], [data-example='market-depth'] select, [data-example='market-depth'] button) {
+  color: rgb(var(--color-foreground));
+  background: rgb(var(--color-panel));
+  border-color: rgb(var(--color-edge));
+}

@@ -1,8 +1,38 @@
 # Savytskyi Charts
 
-Canvas and WebAssembly charts for React 19.2 or newer. The original Charts
-code is available under the [MIT License](LICENSE).
-See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled components.
+[![npm version](https://img.shields.io/npm/v/%40savytskyi%2Fcharts)](https://www.npmjs.com/package/@savytskyi/charts)
+[![MIT license](https://img.shields.io/badge/license-MIT-3b8260)](LICENSE)
+[![TypeScript declarations included](https://img.shields.io/badge/TypeScript-declarations-3178c6)](docs/api.md)
+[![Check Charts](https://github.com/savytskyi/charts/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/savytskyi/charts/actions/workflows/check.yml)
+
+Interactive Canvas charts for React, with a Rust/WebAssembly engine for time-series, financial, statistical, and matrix views. Render historical order-book liquidity alongside price and executed trades with the separate Market Depth entry point.
+
+![Historical Market Depth for a synthetic instrument with cyan bid liquidity, amber ask liquidity, a last-trade trace and size-scaled trade bubbles](docs/images/market-depth.webp)
+
+Three synthetic trading days. Bubble area reflects trade size, and the vertical gap marks missing coverage.
+
+[API guide](docs/api.md) · [Run the interactive gallery](#interactive-gallery) · [Benchmarks](docs/benchmarks.md)
+
+## Gallery
+
+| | |
+| --- | --- |
+| ![Linked candlestick and volume pane with a synchronized line chart and crosshair](docs/images/linked.webp) | ![OHLC bars with a volume histogram and an event marker](docs/images/ohlc.webp) |
+| ![Two series on independent axes with a price line, an area, a reference marker and a shaded region](docs/images/area.webp) | ![Time series with a central forecast and nested uncertainty bands](docs/images/line.webp) |
+| ![Grouped category bars with a balance line](docs/images/category.webp) | ![Stacked bars above and below zero with a net line](docs/images/stacked.webp) |
+| ![Matrix heatmap with a price overlay and missing and provisional cells](docs/images/matrix.webp) | ![Scatter plot with a fitted line and highlighted recent observations](docs/images/scatter.webp) |
+| ![Histogram with percentile markers](docs/images/histogram.webp) | ![Historical Market Depth with executed trades in a light color palette](docs/images/market-depth-light.webp) |
+
+[Horizontal bars](docs/images/horizontal.webp) · [Numeric curves](docs/images/numeric.webp) · [Quadrant scatter](docs/images/quadrant.webp) · [Seasonality](docs/images/seasonality.webp) · [Calendar heatmap](docs/images/heatmap.webp) · [Term curves](docs/images/curve.webp) · [Calendar spreads](docs/images/spreads.webp) · [Monthly returns](docs/images/returns.webp)
+
+- Use time, numeric, or category axes for lines, areas, bands, grouped bars, and stacks. Combine series and add dual axes, annotations, and shaded regions.
+- Explore OHLCV history with linear, logarithmic, or percent price scales. Candle, OHLC, and range-bar rendering adapt to zoom level.
+- Share the visible time window and crosshair across panes with a `ChartSyncGroup`.
+- Navigate prepared Market Depth rasters with cached viewports, trade bubbles, price or quote overlays, and cell inspection.
+
+## Install
+
+Requires React and React DOM 19.2 or newer in the 19.x series, and a bundler that handles `new URL(asset, import.meta.url)`. The package ships ESM and TypeScript declarations.
 
 ```sh
 npm install --save-exact @savytskyi/charts@0.1.0
@@ -13,40 +43,151 @@ import { RowsChart } from '@savytskyi/charts'
 import '@savytskyi/charts/styles.css'
 import '@savytskyi/charts/standalone.css'
 
-const rows = [{ day: '2026-01-01', value: 31 }, { day: '2026-01-02', value: 34 }]
+const rows = [
+  { day: '2026-01-05', price: 101.2 },
+  { day: '2026-01-06', price: 100.6 },
+  { day: '2026-01-07', price: 102.4 },
+]
 
-export function Example() {
-  return <div className="savytskyi-charts">
-    <RowsChart rows={rows} x={{ kind: 'time', value: 'day' }} series={[{ id: 'value', label: 'Value', value: 'value' }]} />
-  </div>
+export default function App() {
+  return (
+    <main className="savytskyi-charts" style={{ background: '#181a1d' }}>
+      <RowsChart
+        rows={rows}
+        x={{ kind: 'time', value: 'day' }}
+        series={[{ id: 'price', label: 'Price', value: 'price', color: '#f5b942' }]}
+        height={280}
+      />
+    </main>
+  )
 }
 ```
 
-[API and prepared Market Depth data](https://github.com/savytskyi/charts/blob/v0.1.0/docs/api.md)
+### Financial charts
+
+Pass column-oriented OHLCV data and a stable sync group to link price, volume, and a second time pane. The fixture exports below provide synthetic data for trying the API.
+
+```tsx
+import { useState } from 'react'
+import { ChartSyncGroup, ComparisonChart, OhlcvChart } from '@savytskyi/charts'
+import { largeLine, largeOhlcv } from '@savytskyi/charts/examples'
+
+const bars = largeOhlcv(240)
+const benchmark = { axis: 'time', series: largeLine(240) } as const
+
+export function FinancialCharts() {
+  const [sync] = useState(() => new ChartSyncGroup())
+  return (
+    <div className="savytskyi-charts" style={{ background: '#181a1d' }}>
+      <OhlcvChart data={bars} sync={sync} priceScale="log" brush />
+      <ComparisonChart spec={benchmark} sync={sync} height={200} />
+    </div>
+  )
+}
+```
+
+### Market Depth
+
+Supply a `DepthProvider` that returns a prepared frame for the requested time and price windows. Each frame has two row-major `Float32Array` planes in one buffer for bid and ask quantities, plus coverage and optional trade or price data. Keep the provider stable for an instrument so viewport requests can share cached frames.
+
+```tsx
+import { useMemo, useState } from 'react'
+import {
+  createDepthProvider, DEFAULT_DEPTH_DISPLAY, MarketDepthCanvas, useDepthViewport,
+  type DepthProvider, type DepthView,
+} from '@savytskyi/charts/market-depth'
+
+export function LiquidityHeatmap({ loadFrame }: { loadFrame: DepthProvider }) {
+  const provider = useMemo(() => createDepthProvider(loadFrame), [loadFrame])
+  const [view, setView] = useState<DepthView>({})
+  const { frame, loading, stale, error } = useDepthViewport(provider, view)
+
+  if (!frame) return <p>{error ?? (loading ? 'Loading liquidity…' : 'No liquidity data')}</p>
+  return (
+    <div className="savytskyi-charts">
+      <MarketDepthCanvas
+        {...frame}
+        display={DEFAULT_DEPTH_DISPLAY}
+        view={stale ? view : undefined}
+        onNavigate={({ time, prices }) => setView(current => ({
+          time: time ?? current.time,
+          prices: prices ?? current.prices,
+        }))}
+      />
+    </div>
+  )
+}
+```
+
+See the [prepared frame contract](docs/api.md#market-depth) and [synthetic provider](src/gallery/depth-fixture.ts).
+
+### Themes
+
+Pass concrete Canvas colors to `ComparisonChart` through `style.theme`. DOM controls and the Market Depth canvas use inherited RGB channel tokens such as `--color-panel` and `--color-foreground`.
+
+```tsx
+import { COMPARISON_THEME, ComparisonChart, type ComparisonSpec } from '@savytskyi/charts'
+
+const lightTheme = {
+  ...COMPARISON_THEME,
+  grid: '#e3e8eb',
+  text: '#34414a',
+  pointFill: '#ffffff',
+  tooltipBackground: '#ffffff',
+  tooltipText: '#172823',
+  tooltipBorder: '#c1ccd7',
+}
+
+export function LightChart({ spec }: { spec: ComparisonSpec }) {
+  return (
+    <div className="savytskyi-charts" style={{ background: '#fff' }}>
+      <ComparisonChart spec={spec} style={{ theme: lightTheme }} />
+    </div>
+  )
+}
+```
+
+## Rendering and benchmarks
+
+React hosts chart instances and handles component state. TypeScript controllers handle input and paint with Canvas 2D. The [Rust core](chart-engine/README.md) compiles to WebAssembly and produces render buffers for chart layout, projection, and level of detail. Market Depth draws prepared rasters and overlays in its TypeScript Canvas renderer.
+
+On an Apple M3 Max, the native Rust benchmark measured **2.90 ms p50 / 4.66 ms p95** for pixel partitioning and level of detail across three synthetic series with 1.64 million rows total. These are native core timings. See [methodology and additional results](docs/benchmarks.md).
 
 ## Local development
 
-Run `npm ci`, then `npm run dev` for the standalone synthetic gallery.
-`npm test` exercises the ESM distribution. `npm pack` checks the WASM stamp
-and builds the installable tarball. For the Rust core, see
-[chart-engine/README.md](chart-engine/README.md).
+### Interactive gallery
 
-The package requires a bundler that handles `new URL(asset, import.meta.url)`.
-The JavaScript bridge initializes WebAssembly when a chart mounts. JavaScript
-exports can also be imported during server-side rendering. Import the CSS
-explicitly at the application entry.
-
-For Research development, place this checkout beside the Research
-checkout as `charts/` and run the following from Research's `frontend/`
-after the pinned dependency is available on npm.
+With Node.js 22.12 or newer, run the following from the Charts checkout and open the URL printed by Vite.
 
 ```sh
 npm ci
-SR_SCHEDULER=0 SR_CRYPTO_LIVE=0 LOCAL_CHARTS_PATH=../../charts npm run dev
+npm run dev
 ```
 
-Set `LOCAL_CHARTS_PATH=../../charts` in Research's `frontend/.env.local` to
-keep the override across sessions. Vite uses the same package imports and
-hot-reloads Charts source. The path is relative to Research's `frontend/`.
-Research's type checker uses the installed package declarations. Production
-builds use the pinned npm package. See [the charting boundary](AGENTS.md).
+Regenerate the gallery images with Chromium and the bundled synthetic fixtures.
+
+```sh
+npx playwright install chromium
+npm run screenshots
+```
+
+Set `CHARTS_GALLERY_URL` to capture an already running standalone gallery. The script writes 2× WebP images to `docs/images/`.
+
+### Develop alongside Research
+
+Place `charts/` beside the Research repository. From Research's `frontend/`, install its locked dependencies and run Vite with the local override.
+
+```sh
+npm ci
+LOCAL_CHARTS_PATH=../../charts npm run dev
+```
+
+The override supports HMR with the same package imports as production. The path is relative to `frontend/` and can also be set in `frontend/.env.local`. Type checking uses installed package declarations. Production builds use the locked npm artifact. [Charting ownership and agent guidance](AGENTS.md)
+
+### Contributing
+
+Open an issue or pull request with a minimal synthetic example. For rendering changes, include a screenshot or reproduction in the gallery. Run `npm run typecheck`, `npm test`, and `npm run build:gallery` before submitting. See the [engine build guide](chart-engine/README.md) for Rust changes and the [release guide](docs/release.md) for package verification.
+
+## License
+
+MIT. Copyright (c) 2026 Kyrylo Savytskyi. The bundle preserves notices for Rust and wasm-bindgen components, Noto Sans, and Tailwind CSS. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

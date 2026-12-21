@@ -25,22 +25,30 @@ npm publish ./savytskyi-charts-0.1.0.tgz --access public --registry https://regi
 npm view @savytskyi/charts@0.1.0 dist.integrity --registry https://registry.npmjs.org
 ```
 
-For later versions, register the `savytskyi/charts` GitHub trusted publisher
-on npm with workflow `release.yml` and environment `charts-public-release`.
-Create the GitHub environment with required reviewers. Register the trusted
-publisher when the next version is ready. npm expires new configurations
-after two days without a successful publish. Enable staged publishing with
-npm CLI 11.15.0 or later from the authenticated maintainer account.
+## Subsequent releases
+
+1. Develop and test locally, then merge Charts changes into `main`.
+2. Commit the new package version and create a matching `v<version>` tag.
+3. Run **Prepare Charts release** on that tag with **stage** enabled. Verify
+   the workflow artifact and approve the staged version with npm 2FA.
+4. Check registry integrity against the reviewed artifact, publish the GitHub
+   release on the same tag, then update and verify pinned consumer lockfiles.
+
+The first publish must exist before registering the npm trusted publisher.
+Create the GitHub environment `charts-public-release` with required reviewers
+and allow version tags to deploy to it. On npm, register the
+`savytskyi/charts` GitHub trusted publisher for `release.yml` and that
+environment with staged publishing permission only. Use npm CLI 11.15.0 or
+later from an authenticated maintainer account.
 
 ```sh
 npm trust github @savytskyi/charts --repo savytskyi/charts --file release.yml --env charts-public-release --allow-stage-publish --registry https://registry.npmjs.org
 ```
 
-Use the workflow's **stage** input on a matching version tag to submit the
-verified tarball through OIDC. Approve the staged version with npm 2FA after
-review. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) ·
-[npm staged publishing](https://docs.npmjs.com/staged-publishing/)
+Register when the next version is ready. A new trusted publisher configuration
+expires after two days without a successful publication. The workflow uses
+GitHub OIDC for staging. Once it works, configure npm to require 2FA and
+disallow publishing tokens.
 
-Check that the public registry reports the reviewed integrity, then create
-the GitHub release for the tag. Research can then install the exact package
-and verify clean builds from its lockfile.
+[npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) ·
+[npm staged publishing](https://docs.npmjs.com/staged-publishing/)

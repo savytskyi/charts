@@ -36,19 +36,9 @@ coverage intervals and overlays. Transport encoding and aggregation policy
 belong to the provider. `decodeQuantities` is available for base64 gzip
 Float32 data.
 
-```tsx
-const provider = useMemo(() => createDepthProvider(readPreparedFrame), [readPreparedFrame])
-const [view, setView] = useState<DepthView>({})
-const { frame, stale, loading, error } = useDepthViewport(provider, view)
-
-return frame && (
-  <MarketDepthCanvas {...frame} view={stale ? view : undefined}
-    onNavigate={next => setView(current => ({ ...current, ...Object.fromEntries(
-      Object.entries(next).filter(([, value]) => value !== undefined)
-    ) }))}
-  />
-)
-```
+The [React example](../README.md#market-depth) shows how to connect
+`useDepthViewport` to `MarketDepthCanvas`. See the [synthetic gallery
+provider](../src/gallery/depth-fixture.ts) for a complete frame fixture.
 
 Create a stable provider for each feed, instrument, or aggregation identity.
 The cache shares requests, evicts old frames, and skips incomplete frames.
