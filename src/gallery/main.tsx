@@ -30,7 +30,12 @@ const specs: Array<Omit<ChartConfig, 'version' | 'id' | 'range'>> = [
   { title: 'Adjacent calendar spreads', kind: 'curve', series: [{ dataset: 'fixture:curve' }], curve: { measure: 'spread' } },
   { title: 'Monthly returns', kind: 'returns', series: [{ dataset: a.meta.id }], returns: { years: 5 } },
 ]
-const fan = fanSeries(), stacks = stackedSeries(), line100k = largeLine(100_000), candles = largeOhlcv(100_000)
+const fan = fanSeries(), stacks = stackedSeries(), line100k = largeLine(100_000)
+const candles = largeOhlcv(100_000)
+candles.events = [{ time: candles.time[99800], label: 'Synthetic event', detail: 'Example event marker' }]
+const category = categorySeries()
+const categoryKeys = [...category[0].data.category]
+const regions = [{ name: 'North', change: 8.4 }, { name: 'South', change: -4.2 }, { name: 'West', change: 2.7 }]
 const depthProvider = createDepthProvider(syntheticDepth)
 
 function DepthExample() {
@@ -82,7 +87,9 @@ function App() {
       <ComparisonChart spec={{ axis: 'time', series: stacks }} />
     </section>
     <section><h2>Category bars, numeric curves and row charts</h2>
-      <ComparisonChart spec={{ axis: 'category', categories: ['Q1', 'Q2', 'Q3', 'Q4'], series: categorySeries() }} />
+      <ComparisonChart spec={{ axis: 'category', categories: categoryKeys, series: category }} />
+      <RowsChart rows={regions} x={{ kind: 'category', value: 'name' }} horizontalBars height={180}
+        series={[{ id: 'change', label: 'Change', value: 'change', kind: 'bar' }]} />
       <ComparisonChart spec={{ axis: 'numeric', formatX: String, series: smileSeries() }} />
       <RowsChart rows={a.time.map((day, i) => ({ day, price: a.value[i], other: b.value[i] }))} x={{ kind: 'time', value: 'day' }}
         series={[{ id: 'price', label: 'Price', value: 'price', kind: 'line' }, { id: 'other', label: 'Comparison', value: 'other', axis: 'right', kind: 'area' }]} />
