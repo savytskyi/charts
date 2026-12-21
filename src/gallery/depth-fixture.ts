@@ -18,11 +18,17 @@ export const syntheticDepth: DepthProvider = async ({ time = INITIAL, prices = [
   const priceStep = (prices[1] - prices[0]) / rows
   const values = new Float32Array(columns * rows * 2)
   const binSeconds = (end - start) / columns / 1000
-  const interval = [String(start * 1e6), String(end * 1e6)] as [string, string]
+  const nanos = (stamp: number) => String(BigInt(Math.round(stamp)) * 1_000_000n)
+  const interval = [nanos(start), nanos(end)] as [string, string]
+  const coverage = (from: number, to: number): [string, string][] => {
+    const first = Math.max(start, INITIAL[0] + from * DAY)
+    const last = Math.min(end, INITIAL[0] + to * DAY)
+    return first < last ? [[nanos(first), nanos(last)]] : []
+  }
   const gapStart = INITIAL[0] + 1.49 * DAY
   const gapEnd = gapStart + .035 * DAY
   const gaps: [string, string, string][] = end > gapStart && start < gapEnd
-    ? [[String(gapStart * 1e6), String(gapEnd * 1e6), 'Synthetic gap']] : []
+    ? [[nanos(gapStart), nanos(gapEnd), 'Synthetic gap']] : []
   const price = (stamp: number) => {
     const t = (stamp - INITIAL[0]) / DAY
     return 99 + 2.4 * Math.sin(t * 2.2) + 1.5 * Math.sin(t * 5.3) + .55 * Math.cos(t * 18)
@@ -50,10 +56,12 @@ export const syntheticDepth: DepthProvider = async ({ time = INITIAL, prices = [
     return [[offset, tradePrice + (side ? .08 : -.08) * random(), side, 4 + 135 * random() ** 3] as Trade]
   })
   return { values, data: {
-    start_ns: interval[0], end_ns: interval[1], range_start_ns: String(BOUNDS[0] * 1e6), range_end_ns: String(BOUNDS[1] * 1e6),
+    start_ns: interval[0], end_ns: interval[1], range_start_ns: nanos(BOUNDS[0]), range_end_ns: nanos(BOUNDS[1]),
     bin_seconds: binSeconds, columns, rows, low_price: prices[0] + priceStep / 2, price_step: priceStep,
     progress: { ready: 1, preparing: 0, unavailable: 0 }, coverage: { ready: [interval], preparing: [], unavailable: [] },
     channels: ['bid', 'ask'], depth: [interval], market: [interval], gaps, last, trade_points: trades,
+    partial_columns: coverage(.78, 1.15),
+    book_coverage: { verified: coverage(1.7, 2.45), unchanged: coverage(2.45, 2.8) },
     candles: last.flatMap(([offset, open], i) => i % 4 === 0 && i < columns - 4
       ? [[offset, open, Math.max(open, last[i + 3][1]) + .25, Math.min(open, last[i + 3][1]) - .2, last[i + 3][1]]] : []),
   } }

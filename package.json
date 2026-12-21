@@ -19,6 +19,7 @@
   "files": [
     "dist",
     "licenses",
+    "CHANGELOG.md",
     "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [

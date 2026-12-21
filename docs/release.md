@@ -22,9 +22,10 @@ the first release.
 1. Develop and test locally, then merge Charts changes into `main`.
 2. Commit the new package version and create a matching `v<version>` tag.
 3. Run **Prepare Charts release** on that tag with **stage** disabled and
-   review the exact tarball. Once staging is approved, run it again with
-   **stage** enabled and match the artifact integrity before approving the
-   staged version with npm 2FA.
+   review the exact tarball. Run it again with **stage** enabled and supply
+   the reviewed SHA-512 integrity from `pack.json`. The stage job checks
+   the rebuilt tarball against that integrity before sending it to npm.
+   Approve the staged version with npm 2FA.
 4. Check registry integrity against the reviewed artifact, publish the GitHub
    release on the same tag, then update and verify pinned consumer lockfiles.
 

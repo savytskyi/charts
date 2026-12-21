@@ -84,6 +84,7 @@ try {
   await capture('market-depth')
   await page.setViewportSize({ width: 790, height: 900 })
   await capture('linked', 'linked', '[role="img"]')
+  await capture('manual-axes')
   await page.setViewportSize({ width: 650, height: 900 })
   for (const id of ['ohlc', 'line', 'stacked', 'category', 'horizontal', 'numeric', 'area', 'matrix',
     'quadrant', 'seasonality', 'heatmap', 'scatter', 'histogram', 'curve', 'spreads', 'returns']) {

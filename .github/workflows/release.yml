@@ -6,6 +6,9 @@ on:
         type: boolean
         description: Stage the tagged package on npm for maintainer approval
         default: false
+      integrity:
+        type: string
+        description: SHA-512 integrity from the reviewed prepare run
 
 permissions:
   contents: read
@@ -58,6 +61,8 @@ jobs:
           path: release
       - name: Verify the version and reviewed artifact
         shell: bash
+        env:
+          REVIEWED_INTEGRITY: ${{ inputs.integrity }}
         run: |
           node --input-type=commonjs <<'NODE'
           const assert = require('node:assert/strict')
@@ -74,6 +79,7 @@ jobs:
           assert.equal(pack.filename, `savytskyi-charts-${version}.tgz`)
           const hash = createHash('sha512').update(readFileSync(`release/${pack.filename}`)).digest('base64')
           assert.equal(pack.integrity, `sha512-${hash}`)
+          assert.equal(pack.integrity, process.env.REVIEWED_INTEGRITY, 'Package differs from the reviewed artifact')
           NODE
       - name: Stage with npm trusted publishing
         run: npx --yes npm@11.15.0 stage publish release/*.tgz --access public --registry https://registry.npmjs.org --ignore-scripts

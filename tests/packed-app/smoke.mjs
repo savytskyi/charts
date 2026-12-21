@@ -8,6 +8,7 @@ import { preview } from 'vite'
 const port = 0
 const root = process.argv[2] || process.cwd()
 const gallery = root !== process.cwd()
+const depthLabel = gallery ? 'Market Depth in America/Chicago' : 'Market Depth in UTC'
 const server = await preview({
   root, configFile: false, build: { outDir: gallery ? 'dist-gallery' : 'dist' },
   preview: { host: '127.0.0.1', port },
@@ -22,24 +23,24 @@ try {
   page.on('response', response => {
     if (response.url().match(/\.(wasm|woff2)$/)) assets.push([response.url(), response.status()])
   })
-  await page.addInitScript(() => {
+  await page.addInitScript(label => {
     const arc = CanvasRenderingContext2D.prototype.arc
     CanvasRenderingContext2D.prototype.arc = function (...args) {
-      if (this.canvas.matches('canvas[aria-label="Market Depth in UTC"]')) {
+      if (this.canvas.getAttribute('aria-label') === label) {
         this.canvas.tradeBubbles = (this.canvas.tradeBubbles ?? 0) + 1
       }
       return arc.apply(this, args)
     }
-  })
+  }, depthLabel)
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`)
-  const canvas = page.getByRole('img', { name: 'Market Depth in UTC' })
+  const canvas = page.getByRole('img', { name: depthLabel })
   await canvas.waitFor()
-  await page.waitForFunction(() => {
+  await page.waitForFunction(label => {
     const canvases = [...document.querySelectorAll('canvas')]
-    const depth = canvases.find(node => node.getAttribute('aria-label') === 'Market Depth in UTC')
+    const depth = canvases.find(node => node.getAttribute('aria-label') === label)
     return canvases.length >= 5 && depth?.getContext('2d').getImageData(70 * devicePixelRatio, 20 * devicePixelRatio, 1, 1).data[3] === 255
-  })
-  await page.waitForFunction(() => document.querySelector('canvas[aria-label="Market Depth in UTC"]')?.tradeBubbles > 0)
+  }, depthLabel)
+  await page.waitForFunction(label => document.querySelector(`canvas[aria-label="${label}"]`)?.tradeBubbles > 0, depthLabel)
   if (gallery) {
     await page.getByRole('combobox', { name: 'Price overlay' }).selectOption('candles')
     await page.getByRole('checkbox', { name: 'Executed trades' }).uncheck()
@@ -65,7 +66,7 @@ try {
     await page.getByText('Updating view', { exact: true }).waitFor({ state: 'hidden' })
   }
   await page.setViewportSize({ width: 390, height: 800 })
-  await page.waitForFunction(() => document.querySelector('[aria-label="Market Depth in UTC"]').getBoundingClientRect().width <= 390)
+  await page.waitForFunction(label => document.querySelector(`canvas[aria-label="${label}"]`).getBoundingClientRect().width <= 390, depthLabel)
   assert.ok(assets.some(([url, status]) => url.endsWith('.wasm') && status === 200), JSON.stringify(assets))
   assert.ok(assets.some(([url, status]) => url.endsWith('.woff2') && status === 200), JSON.stringify(assets))
   assert.deepEqual(errors, [])
