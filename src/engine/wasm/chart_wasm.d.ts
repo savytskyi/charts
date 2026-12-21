@@ -146,6 +146,7 @@ export class LineComparisonHandle {
     add_horizontal_annotation(right: boolean, value: number): void;
     add_region(start: bigint, end: bigint): void;
     autoscale(): void;
+    clear_fixed_axis(right: boolean): void;
     configure_area(index: number, baseline: number): void;
     configure_band(index: number, lower: Float64Array | number[]): void;
     configure_bar(index: number, group: number): void;
@@ -281,6 +282,7 @@ export interface InitOutput {
     readonly linecomparisonhandle_add_horizontal_annotation: (a: number, b: number, c: number) => [number, number];
     readonly linecomparisonhandle_add_region: (a: number, b: bigint, c: bigint) => [number, number];
     readonly linecomparisonhandle_autoscale: (a: number) => void;
+    readonly linecomparisonhandle_clear_fixed_axis: (a: number, b: number) => void;
     readonly linecomparisonhandle_configure_area: (a: number, b: number, c: number) => [number, number];
     readonly linecomparisonhandle_configure_band: (a: number, b: number, c: number, d: number) => [number, number];
     readonly linecomparisonhandle_configure_bar: (a: number, b: number, c: number) => void;

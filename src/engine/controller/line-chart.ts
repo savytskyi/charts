@@ -5,11 +5,11 @@ import { CHART_FONT_PX, chartFont } from "../render/text.js"
 import { LineComparisonHandle } from "../wasm/chart_wasm.js"
 import { memory } from "../wasm.js"
 import { LinePainter } from "../render/line.js"
-import { normalizeWheel } from "./wheel.js"
+import { axisDragFactor, axisFraction, normalizeWheel } from "./wheel.js"
 import { validRange, type LinkConnection, type TimeLink, type VisibleTimeRange } from "../link.js"
 import { mountTimeMarkers, orderedEvents, type MarkerColors, type TimeEvent } from "./time-markers.js"
 import { canvasColors } from "../render/colors.js"
-import { niceTicks } from "../render/ticks.js"
+import { drawTimeTickLabels, niceTicks } from "../render/ticks.js"
 import type { SessionAxis } from "../session-axis.js"
 
 /** Colors of the comparison chart (Platform defaults: light). */
@@ -32,6 +32,12 @@ export const COMPARISON_LIGHT: ComparisonTheme = {
 }
 
 /** Optional research chart controls that preserve existing call signatures. */
+export interface ManualComparisonViewport {
+  x?: VisibleTimeRange
+  left?: VisibleTimeRange
+  right?: VisibleTimeRange
+}
+
 export interface ComparisonStyle {
   theme?: ComparisonTheme;
   /** Opt-in price direction for a single elapsed-time line or area. */
@@ -60,6 +66,8 @@ export interface ComparisonStyle {
   markerColors?: MarkerColors;
   /** Called when the visible coordinate range changes: local input, setVisibleTimeRange or a linked chart. */
   onRange?: (range: readonly [number, number]) => void;
+  /** Enables direct axis gestures and holds user bounds across controller replacements. */
+  manualViewport?: ManualComparisonViewport;
 }
 
 /** Elapsed-axis extras. */
@@ -180,7 +188,7 @@ export async function mountLineComparison(host: HTMLElement, series: readonly Co
       ticks: style.xTicks ?? style.timeTicks, session: style.sessionAxis },
     references, regions, annotations, style)
   return {
-    setVisible: chart.setVisible, dispose: chart.dispose,
+    setVisible: chart.setVisible, dispose: chart.dispose, resetView: chart.resetView,
     visibleRange: chart.visibleRange, setVisibleRange: chart.setVisibleTimeRange, setVisibleTimeRange: chart.setVisibleTimeRange, setTimeLink: chart.setTimeLink,
     view() {
       const { visibleX: visibleTimeMs, visibleSeries, observations, crosshairTimeMs,
@@ -379,6 +387,8 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
   const rangeOut = (): [number, number] => (session ? [session.time(core.time_at(0) / session.unit), session.time(core.time_at(1) / session.unit)] : range())
   const domain = rangeOut()
   const range0 = range()
+  const manual = style.manualViewport
+  let axisGesture: { side: "x" | "left" | "right"; x: number; y: number; range: VisibleTimeRange } | null = null
   let link: LinkConnection | undefined
   let group: TimeLink | undefined
   let peerCrosshair: number | null = null
@@ -490,18 +500,8 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
     }
     if (axis.ticks) {
       const ticks = axis.ticks(toT(core.time_at(0)), toT(core.time_at(1)), w).map(tick => ({ ...tick, at: toC(tick.at) }))
-      ctx.textAlign = "center"
-      let previousRight = -Infinity
-      for (const tick of ticks) {
-        const x = core.fraction_at(tick.at) * w
-        if (x < 0 || x > w) continue
-        ctx.fillRect(x, h - 20 - axisTitleHeight, 1, 4)
-        const half = ctx.measureText(tick.label).width / 2
-        const center = Math.min(w - 4 - half, Math.max(4 + half, x))
-        if (center - half < previousRight + 8) continue
-        ctx.fillText(tick.label, center, h - 3 - axisTitleHeight)
-        previousRight = center + half
-      }
+      drawTimeTickLabels(ctx, ticks, at => core.fraction_at(at) * w, 0, w,
+        h - 20 - axisTitleHeight, h - 3 - axisTitleHeight)
       return
     }
     if (axis.kind === "elapsed") {
@@ -921,7 +921,7 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
       }
     }
   }
-  function locate(e: PointerEvent | WheelEvent) {
+  function locate(e: MouseEvent) {
     const bounds = plot.getBoundingClientRect()
     const eventTime = markers && e.target instanceof HTMLButtonElement ? e.target.dataset.timeMs : undefined
     const x = e.clientX - bounds.left, y = e.clientY - bounds.top
@@ -929,13 +929,49 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
       eventTime: eventTime === undefined ? null : Number(eventTime) }
   }
   function navigate(anchor: number, factor: number, shift: number) {
+    const before = rangeOut()
     core.navigate(anchor, factor, shift)
+    const after = rangeOut()
+    if (manual && (after[0] !== before[0] || after[1] !== before[1])) manual.x = after
     publishRange()
   }
   function publishRange() {
     const range = rangeOut()
     link?.range(range)
     if (!signal.aborted) style.onRange?.(range)
+  }
+  function axisAt({ x, y }: { x: number; y: number }) {
+    if (!manual || horizontalBars || y < top) return
+    if (y > h - bottom() && !style.hideXTicks) return "x"
+    if (x < Math.min(46, w / 6) && units.has(false)) return "left"
+    if (x > w - Math.min(46, w / 6) && units.has(true)) return "right"
+  }
+  function yRange(side: "left" | "right"): VisibleTimeRange {
+    return [core.extent(side === "right", false), core.extent(side === "right", true)]
+  }
+  function setY(side: "left" | "right", span: VisibleTimeRange | undefined) {
+    if (!manual) return
+    const base = span ?? style.fixedAxis?.[side]
+    if (base) {
+      if (!Number.isFinite(base[0]) || !Number.isFinite(base[1]) || base[0] >= base[1]) return
+      core.set_fixed_axis(side === "right", ...base)
+    } else core.clear_fixed_axis(side === "right")
+    manual[side] = span
+    schedule(true)
+  }
+  function scaleRange([low, high]: VisibleTimeRange, anchor: number, factor: number): VisibleTimeRange {
+    const change = (high - low) * (1 - factor)
+    return [low + change * anchor, high - change * (1 - anchor)]
+  }
+  function resetX() {
+    if (manual) manual.x = undefined
+    if (applyRange(domain)) publishRange()
+  }
+  function resetView() {
+    if (signal.aborted) return
+    resetX()
+    setY("left", undefined)
+    setY("right", undefined)
   }
   function applyRange(range: VisibleTimeRange): boolean {
     if (signal.aborted || !validRange(range)) return false
@@ -962,7 +998,10 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
       const connection = next.connect({
         domain, range: rangeOut, applyCrosshair,
         applyRange: range => {
-          if (applyRange(range)) style.onRange?.(rangeOut())
+          if (applyRange(range)) {
+            if (manual) manual.x = rangeOut()
+            style.onRange?.(rangeOut())
+          }
         },
         applyDomain: ([start, end]) => {
           if (signal.aborted) return
@@ -991,6 +1030,14 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
       keyboard = null
       pointer = locate(e)
       publishCursor = !!link
+      const side = axisAt(pointer)
+      if (side && side !== "x") {
+        if (intent.kind === "zoom") {
+          const anchor = 1 - axisFraction((pointer.y - top) / Math.max(1, h - top - bottom()))
+          setY(side, scaleRange(yRange(side), anchor, 1 / intent.factor))
+        }
+        return
+      }
       navigate(
         pointer.x / w,
         intent.kind === "zoom" ? 1 / intent.factor : 1,
@@ -1000,8 +1047,10 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
     },
     { signal, passive: false },
   )
-  plot.addEventListener("dblclick", () => {
-    if (applyRange(domain)) publishRange()
+  plot.addEventListener("dblclick", e => {
+    const side = axisAt(locate(e))
+    if (side && side !== "x") setY(side, undefined)
+    else if (!manual || side === "x") resetX()
   }, { signal })
   plot.addEventListener(
     "pointerdown",
@@ -1010,7 +1059,9 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
       keyboard = null
       pointer = locate(e)
       publishCursor = !!link
-      downX = drag = pointer.x
+      const side = axisAt(pointer)
+      if (side) axisGesture = { side, x: pointer.x, y: pointer.y, range: side === "x" ? range() : yRange(side) }
+      else downX = drag = pointer.x
       plot.setPointerCapture(e.pointerId)
       schedule(false)
     },
@@ -1023,6 +1074,27 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
       keyboard = null
       pointer = locate(e)
       publishCursor = !!link
+      const side = axisGesture?.side ?? axisAt(pointer)
+      if (manual) plot.style.cursor = side === "x" ? "ew-resize" : side ? "ns-resize" : drag !== null ? "grabbing" : ""
+      if (axisGesture && w) {
+        const first = axisGesture
+        if (first.side === "x") {
+          const dx = (pointer.x - first.x) / w
+          if (Math.abs(dx * w) >= 2) {
+            core.set_visible_time(...first.range)
+            navigate(first.x / w, axisDragFactor(dx), 0)
+          }
+        } else {
+          const height = Math.max(1, h - top - bottom())
+          const dy = (pointer.y - first.y) / height
+          if (Math.abs(pointer.y - first.y) >= 2) {
+            const anchor = 1 - axisFraction((first.y - top) / height)
+            setY(first.side, scaleRange(first.range, anchor, axisDragFactor(dy)))
+          }
+        }
+        schedule(true)
+        return
+      }
       if (!style.onDragRange && drag !== null && w) {
         navigate(0, 1, (drag - pointer.x) / w)
         drag = pointer.x
@@ -1053,6 +1125,7 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
     "lostpointercapture",
     () => {
       downX = drag = null
+      axisGesture = null
       schedule(false)
     },
     { signal },
@@ -1097,6 +1170,11 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
     link?.crosshair(null)
     schedule(false)
   }, { signal })
+  if (manual) {
+    if (manual.x) applyRange(manual.x)
+    if (manual.left) setY("left", manual.left)
+    if (manual.right) setY("right", manual.right)
+  }
   const resize = new ResizeObserver(() => schedule(true))
   resize.observe(plot)
   window.addEventListener("resize", () => schedule(true), { signal })
@@ -1116,7 +1194,7 @@ async function mountComparison(host: HTMLElement, inputSeries: readonly NumericC
   }
   let disposedView: ReturnType<typeof readView> | undefined
   return {
-    setTimeLink,
+    setTimeLink, resetView,
     visibleRange: rangeOut,
     setVisibleTimeRange(next: VisibleTimeRange) {
       if (applyRange(next)) publishRange()
@@ -1171,7 +1249,7 @@ export async function mountNumericComparison(host: HTMLElement, series: readonly
   annotations?: TimeAnnotations, regions?: TimeRegion[]) {
   const chart = await mountComparison(host, series, { kind: "numeric", format: formatX, ticks: style?.xTicks }, references, regions, annotations, style)
   return {
-    setVisible: chart.setVisible, dispose: chart.dispose, visibleRange: chart.visibleRange,
+    setVisible: chart.setVisible, dispose: chart.dispose, resetView: chart.resetView, visibleRange: chart.visibleRange,
     setVisibleRange: chart.setVisibleTimeRange, setTimeLink: chart.setTimeLink,
     view() {
       const { visibleX, visibleSeries, observations } = chart.view()
@@ -1212,7 +1290,7 @@ export async function mountCategoryComparison(host: HTMLElement, series: readonl
     },
   }, { left: references?.left, right: references?.right }, regions, annotations, style)
   return {
-    setVisible: chart.setVisible, dispose: chart.dispose, visibleRange: chart.visibleRange,
+    setVisible: chart.setVisible, dispose: chart.dispose, resetView: chart.resetView, visibleRange: chart.visibleRange,
     setVisibleRange: chart.setVisibleTimeRange, setTimeLink: chart.setTimeLink,
     view() {
       const { visibleX: visibleSlots, visibleSeries, observations, coordinate } = chart.view()

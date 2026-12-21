@@ -39,8 +39,8 @@ export class ChartSyncGroup extends TimeLinkGroup {
   private state: SyncState = { hover: null, window: null, navigated: false, axis: null, inset: 0 }
   readonly spacing: GroupSpacing
 
-  constructor(options: { spacing?: GroupSpacing } = {}) {
-    super()
+  constructor(options: { spacing?: GroupSpacing; retainRange?: boolean } = {}) {
+    super(options)
     this.spacing = options.spacing ?? 'sessions'
   }
 

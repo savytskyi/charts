@@ -55,6 +55,7 @@ export const linecomparisonhandle_add: (a: number, b: number, c: number, d: numb
 export const linecomparisonhandle_add_horizontal_annotation: (a: number, b: number, c: number) => [number, number];
 export const linecomparisonhandle_add_region: (a: number, b: bigint, c: bigint) => [number, number];
 export const linecomparisonhandle_autoscale: (a: number) => void;
+export const linecomparisonhandle_clear_fixed_axis: (a: number, b: number) => void;
 export const linecomparisonhandle_configure_area: (a: number, b: number, c: number) => [number, number];
 export const linecomparisonhandle_configure_band: (a: number, b: number, c: number, d: number) => [number, number];
 export const linecomparisonhandle_configure_bar: (a: number, b: number, c: number) => void;

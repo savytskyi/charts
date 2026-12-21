@@ -1,6 +1,6 @@
 {
   "name": "@savytskyi/charts",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "Canvas and WebAssembly charts for React",
   "repository": {

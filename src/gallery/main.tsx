@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Kyrylo Savytskyi
 // SPDX-License-Identifier: MIT
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ChartSyncGroup, ComparisonChart, ConfiguredDatasetChart, MatrixChart, OhlcvChart, RowsChart, StatisticalChart, type ChartConfig, type ChartDataset, type SeriesDataset } from '../index.js'
-import { clampTime, createDepthProvider, DEFAULT_DEPTH_DISPLAY, MarketDepthCanvas, transform, useDepthViewport, type DepthView, type Display } from '../market-depth/index.js'
+import { clampTime, createDepthProvider, DEFAULT_DEPTH_DISPLAY, depthReference, MarketDepthCanvas, transform, useDepthViewport, type DepthView, type Display } from '../market-depth/index.js'
 import { categorySeries, fanSeries, largeLine, largeOhlcv, quadrantScatter, smileSeries, stackedSeries, strikeMatrix } from './fixtures.js'
 import { BOUNDS, INITIAL, syntheticDepth } from './depth-fixture.js'
 import '../styles.css'
@@ -58,22 +58,30 @@ function DepthExample() {
   const [bubbles, setBubbles] = useState(true)
   const [preview, setPreview] = useState(false)
   const [inspection, setInspection] = useState('')
+  const [navigationKey, setNavigationKey] = useState(0)
   const display = useMemo(() => ({ ...DEFAULT_DEPTH_DISPLAY, overlay: mode, bubbles }), [mode, bubbles])
-  const { frame, loading, stale, error } = useDepthViewport(depthProvider, view)
+  const { frame, loading, error } = useDepthViewport(depthProvider, view)
+  const [reference, setReference] = useState<number>()
+  const values = frame?.values
+  useEffect(() => {
+    if (values) setReference(previous => previous ?? depthReference(values))
+  }, [values])
   return <>
     <div className="controls">
       <button onClick={() => setView({ ...view, time: clampTime(transform(view.time ?? INITIAL, 1, .5, -.8), BOUNDS, Infinity) })}>Earlier</button>
       <button onClick={() => setView({ ...view, time: clampTime(transform(view.time ?? INITIAL, .5, .5), BOUNDS, Infinity) })}>Zoom time</button>
-      <button onClick={() => setView({ time: INITIAL })}>Reset Market Depth</button>
+      <button onClick={() => { setNavigationKey(key => key + 1); setView({ time: INITIAL }) }}>Reset Market Depth</button>
       <label>Price overlay <select value={mode} onChange={event => setMode(event.target.value as Display['overlay'])}>
         <option value="last">Last trade</option><option value="candles">Candles</option><option value="none">None</option>
       </select></label>
       <label><input type="checkbox" checked={bubbles} onChange={event => setBubbles(event.target.checked)} /> Executed trades</label>
     </div>
-    {frame && <div className="depth-plot"><MarketDepthCanvas {...frame} view={stale ? view : undefined} bounds={BOUNDS} display={display}
+    {frame && <div className="depth-plot"><MarketDepthCanvas {...frame} view={view} bounds={BOUNDS} display={display}
+      reference={reference} navigationKey={navigationKey}
+      onResetAxis={axis => setView(current => axis === 'time' ? { ...current, time: INITIAL } : { ...current, prices: undefined })}
       onNavigate={next => setView(current => ({ time: next.time ?? current.time, prices: next.prices ?? current.prices }))}
       onPreview={setPreview} onInspect={cell => setInspection(cell ? `${new Date(cell.stamp).toISOString()} · ${cell.price?.toFixed(2) ?? '—'} · ${cell.gap ?? (cell.covered ? 'Observed liquidity' : 'No observation')}` : '')} /></div>}
-    <p role="status">{error ?? (preview || loading ? 'Updating view' : inspection || 'Drag to pan. Wheel to zoom time. Alt + wheel to zoom price.')}</p>
+    <p role="status">{error ?? (preview || loading ? 'Updating view' : inspection || 'Drag the plot to pan. Drag an axis to scale. Double-click an axis to reset.')}</p>
   </>
 }
 

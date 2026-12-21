@@ -24,9 +24,12 @@ jobs:
       - run: npm run typecheck && npm test && npm run build:gallery
       - run: npx playwright install --with-deps chromium
       - run: |
-          mkdir release
+          mkdir release repeat-pack
           bash chart-engine/build.sh --check
           npm pack --ignore-scripts --json --pack-destination release > release/pack.json
+          npm run build
+          npm pack --ignore-scripts --json --pack-destination repeat-pack > repeat-pack/pack.json
+          cmp release/*.tgz repeat-pack/*.tgz
           bash scripts/test-pack.sh release/*.tgz
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -35,7 +38,7 @@ jobs:
           if-no-files-found: error
 
   stage:
-    if: inputs.stage && startsWith(github.ref, 'refs/tags/v')
+    if: inputs.stage && startsWith(github.ref, 'refs/tags/v') && github.ref != 'refs/tags/v0.1.0'
     needs: prepare
     environment: charts-public-release
     runs-on: ubuntu-latest

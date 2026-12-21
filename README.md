@@ -100,7 +100,7 @@ import {
 export function LiquidityHeatmap({ loadFrame }: { loadFrame: DepthProvider }) {
   const provider = useMemo(() => createDepthProvider(loadFrame), [loadFrame])
   const [view, setView] = useState<DepthView>({})
-  const { frame, loading, stale, error } = useDepthViewport(provider, view)
+  const { frame, loading, error } = useDepthViewport(provider, view)
 
   if (!frame) return <p>{error ?? (loading ? 'Loading liquidity…' : 'No liquidity data')}</p>
   return (
@@ -108,12 +108,14 @@ export function LiquidityHeatmap({ loadFrame }: { loadFrame: DepthProvider }) {
       <MarketDepthCanvas
         {...frame}
         display={DEFAULT_DEPTH_DISPLAY}
-        view={stale ? view : undefined}
+        view={view}
+        onResetAxis={axis => setView(current => axis === 'time' ? { prices: current.prices } : { time: current.time })}
         onNavigate={({ time, prices }) => setView(current => ({
           time: time ?? current.time,
           prices: prices ?? current.prices,
         }))}
       />
+      <p role="status">{error ?? (loading ? 'Updating liquidity…' : '')}</p>
     </div>
   )
 }
@@ -141,7 +143,7 @@ const lightTheme = {
 export function LightChart({ spec }: { spec: ComparisonSpec }) {
   return (
     <div className="savytskyi-charts" style={{ background: '#fff' }}>
-      <ComparisonChart spec={spec} style={{ theme: lightTheme }} />
+      <ComparisonChart spec={spec} style={{ theme: lightTheme }} axisControls />
     </div>
   )
 }
