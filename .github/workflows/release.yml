@@ -82,4 +82,4 @@ jobs:
           assert.equal(pack.integrity, process.env.REVIEWED_INTEGRITY, 'Package differs from the reviewed artifact')
           NODE
       - name: Stage with npm trusted publishing
-        run: npx --yes npm@11.15.0 stage publish release/*.tgz --access public --registry https://registry.npmjs.org --ignore-scripts
+        run: npx --yes npm@11.15.0 stage publish ./release/*.tgz --access public --registry https://registry.npmjs.org --ignore-scripts
