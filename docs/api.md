@@ -23,6 +23,25 @@ labels and Market Depth use inherited RGB channel tokens such as
 `--color-foreground: 229 231 235`. The Market Depth canvas observes document
 theme changes and updates when its `display` prop changes.
 
+## Manual axes
+
+Set `axisControls` on `ComparisonChart` or `RowsChart` to enable manual
+scaling. Drag or use the wheel over the time or value axis to scale about the pointer. Double-click
+an axis to restore its default domain, or use **Reset View** for all axes.
+Time ranges continue to synchronize through the chart's existing link group.
+Set `retainRange: true` on a `ChartSyncGroup` to keep its shared time range
+even when all its charts remount during a data refresh.
+Manual bounds persist when data or styles rebuild the controller. Use a React
+`key` that identifies the dataset when changing instruments should reset the
+view. `RowsChart` accepts the display zone through its time axis
+(`x={{ kind: 'time', value: 'time', timeZone: 'America/Chicago' }}`).
+Ticks adapt to the visible span and disambiguate repeated local hours across
+daylight-saving transitions. Data and linked ranges keep their UTC timestamps.
+
+For imperative charts, pass a persistent `manualViewport` object in the
+style and use the returned `resetView()` method. The chart writes manual
+bounds into that object and reapplies them when it mounts.
+
 ## Market Depth
 
 A `DepthProvider` accepts time and price windows plus an abort signal and
@@ -43,12 +62,34 @@ provider](../src/gallery/depth-fixture.ts) for a complete frame fixture.
 Create a stable provider for each feed, instrument, or aggregation identity.
 The cache shares requests, evicts old frames, and skips incomplete frames.
 Pass the requested viewport while loading to project the retained raster
-immediately. A changed provider identity drops the previous instrument's view.
-Use `onPreview` and `onInspect` to present status and hover details. Optionally
-pass `overlay` with a drawing callback that receives clipped Canvas coordinates
+immediately. A changed provider identity clears the retained frame.
+Use `onPreview` for gestures and the hook's `loading` flag for provider requests. Drag
+the plot to pan, drag either axis to scale, or use the wheel over an axis.
+Pass `onResetAxis` to restore the requested time window or fit prices when
+the user double-clicks an axis. Use `navigationKey` to cancel an active
+gesture when applying an external preset. `timeZone` affects labels only,
+including daylight-saving transitions.
+
+Pass a fixed `reference` to retain the same intensity scale across frames.
+Set `precolored` when the supplied planes already hold normalized
+intensities, and supply original quantities through `inspectValues` if
+available. `liquidityRaster`, `liquidityReference`, and `inspectLiquidity`
+can prepare and inspect clusters from price-sorted levels and an explicit
+mapping from input channels to the two output planes.
+
+Supply `depth` for observed liquidity, `gaps` for annotated intervals, and
+`coverage` for ready, preparing, and unavailable intervals. Use
+`partial_columns` and `book_coverage` to mark partial, verified, or unchanged
+coverage. All interval endpoints use decimal epoch nanosecond strings.
+
+Use `display.overlay` to choose last trade, best quotes, midpoint, or
+candles. `display.bubbles` shows size-scaled trade bubbles independently.
+`onInspect` reports the cell timestamp, price, coverage and gap, bid and ask
+quantities when supplied, and the trades in that cell.
+
+Pass `overlay` with a drawing callback that receives clipped Canvas coordinates
 and time/price transforms. The callback stays in the application or plugin.
 
-The original intensity-byte format remains supported through
-`drawLegacyDepth` for older prepared data sources. The React canvas supports
-prepared Float32 intensity data, last trade, best quotes, midpoint, candles,
-trade bubbles and current book marks.
+Use `prepareLegacyDepth` to convert a legacy intensity-byte frame for
+`MarketDepthCanvas`. `drawLegacyDepth` remains available for imperative
+callers and uses the shared renderer, including support for current book marks.

@@ -838,6 +838,10 @@ impl LineComparison {
         Ok(())
     }
 
+    pub fn clear_fixed_axis(&mut self, right: bool) {
+        self.fixed_axes[usize::from(right)] = None;
+    }
+
     pub fn autoscale(&mut self) {
         if self.bars_dirty {
             self.rebuild_bars();
@@ -1336,6 +1340,26 @@ mod tests {
         chart.set_visible(0, false);
         chart.autoscale();
         assert_eq!(chart.extent(false), Some([0., 100.]));
+    }
+
+    #[test]
+    fn clearing_one_fixed_axis_restores_its_auto_extent_only() {
+        let mut chart = LineComparison::default();
+        chart.push(series(&[0, 10], &[20., 80.], &[1, 1]), false, true);
+        chart.push(series(&[0, 10], &[200., 800.], &[1, 1]), true, true);
+        chart.autoscale();
+        let left_auto = chart.extent(false);
+        assert!(left_auto.is_some());
+
+        chart.set_fixed_axis(false, -100., 100.).unwrap();
+        chart.set_fixed_axis(true, -500., 500.).unwrap();
+        chart.autoscale();
+        assert_eq!(chart.extent(false), Some([-100., 100.]));
+
+        chart.clear_fixed_axis(false);
+        chart.autoscale();
+        assert_eq!(chart.extent(false), left_auto);
+        assert_eq!(chart.extent(true), Some([-500., 500.]));
     }
 
     #[test]

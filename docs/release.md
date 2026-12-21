@@ -12,25 +12,20 @@ contents and SHA-512 integrity from that report before authorizing a release.
 The separate **Check Charts** workflow also checks the Rust workspace and
 regenerates WASM.
 
-After release approval, publish the verified commit and its
-`v<package version>` tag. Bootstrap `0.1.0` from the directory containing the
-reviewed tarball using an npm account with access to the `@savytskyi` scope
-and interactive 2FA. This first version establishes the package for trusted
-publishing.
-
-```sh
-npm login --registry https://registry.npmjs.org --auth-type=web
-npm whoami --registry https://registry.npmjs.org
-npm publish ./savytskyi-charts-0.1.0.tgz --access public --registry https://registry.npmjs.org --ignore-scripts
-npm view @savytskyi/charts@0.1.0 dist.integrity --registry https://registry.npmjs.org
-```
+Repacking after a second clean npm build must produce the same bytes. The
+workflow tests the resulting tarball in a fresh React installation before
+uploading it. Use the existing `v0.1.0` tag and registry artifact to look up
+the first release.
 
 ## Subsequent releases
 
 1. Develop and test locally, then merge Charts changes into `main`.
 2. Commit the new package version and create a matching `v<version>` tag.
-3. Run **Prepare Charts release** on that tag with **stage** enabled. Verify
-   the workflow artifact and approve the staged version with npm 2FA.
+3. Run **Prepare Charts release** on that tag with **stage** disabled and
+   review the exact tarball. Run it again with **stage** enabled and supply
+   the reviewed SHA-512 integrity from `pack.json`. The stage job checks
+   the rebuilt tarball against that integrity before sending it to npm.
+   Approve the staged version with npm 2FA.
 4. Check registry integrity against the reviewed artifact, publish the GitHub
    release on the same tag, then update and verify pinned consumer lockfiles.
 

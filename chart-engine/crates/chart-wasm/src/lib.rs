@@ -715,6 +715,9 @@ impl LineComparisonHandle {
             .set_fixed_axis(right, low, high)
             .map_err(JsError::new)
     }
+    pub fn clear_fixed_axis(&mut self, right: bool) {
+        self.chart.clear_fixed_axis(right);
+    }
     pub fn autoscale(&mut self) {
         self.chart.autoscale();
     }

@@ -9,9 +9,9 @@ Interactive Canvas charts for React, with a Rust/WebAssembly engine for time-ser
 
 ![Historical Market Depth for a synthetic instrument with cyan bid liquidity, amber ask liquidity, a last-trade trace and size-scaled trade bubbles](docs/images/market-depth.webp)
 
-Three synthetic trading days. Bubble area reflects trade size, and the vertical gap marks missing coverage.
+Three synthetic trading days. Bubble area reflects trade size. The vertical gap marks missing coverage, and the narrow bands at the plot edges show partial and verified coverage.
 
-[API guide](docs/api.md) · [Run the interactive gallery](#interactive-gallery) · [Benchmarks](docs/benchmarks.md)
+[API guide](docs/api.md) · [Run the interactive gallery](#interactive-gallery) · [Changelog](CHANGELOG.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Gallery
 
@@ -23,19 +23,19 @@ Three synthetic trading days. Bubble area reflects trade size, and the vertical 
 | ![Matrix heatmap with a price overlay and missing and provisional cells](docs/images/matrix.webp) | ![Scatter plot with a fitted line and highlighted recent observations](docs/images/scatter.webp) |
 | ![Histogram with percentile markers](docs/images/histogram.webp) | ![Historical Market Depth with executed trades in a light color palette](docs/images/market-depth-light.webp) |
 
-[Horizontal bars](docs/images/horizontal.webp) · [Numeric curves](docs/images/numeric.webp) · [Quadrant scatter](docs/images/quadrant.webp) · [Seasonality](docs/images/seasonality.webp) · [Calendar heatmap](docs/images/heatmap.webp) · [Term curves](docs/images/curve.webp) · [Calendar spreads](docs/images/spreads.webp) · [Monthly returns](docs/images/returns.webp)
+[Manual axes and local time](docs/images/manual-axes.webp) · [Horizontal bars](docs/images/horizontal.webp) · [Numeric curves](docs/images/numeric.webp) · [Quadrant scatter](docs/images/quadrant.webp) · [Seasonality](docs/images/seasonality.webp) · [Calendar heatmap](docs/images/heatmap.webp) · [Term curves](docs/images/curve.webp) · [Calendar spreads](docs/images/spreads.webp) · [Monthly returns](docs/images/returns.webp)
 
 - Use time, numeric, or category axes for lines, areas, bands, grouped bars, and stacks. Combine series and add dual axes, annotations, and shaded regions.
 - Explore OHLCV history with linear, logarithmic, or percent price scales. Candle, OHLC, and range-bar rendering adapt to zoom level.
-- Share the visible time window and crosshair across panes with a `ChartSyncGroup`.
-- Navigate prepared Market Depth rasters with cached viewports, trade bubbles, price or quote overlays, and cell inspection.
+- Drag or scroll time and price axes to set manual bounds. Keep those bounds through data refreshes and retain the linked time window across pane remounts.
+- Choose a display time zone for intraday labels. Navigate historical Market Depth with an immediate preview of the retained raster, stable liquidity intensity, coverage indicators, and trade inspection.
 
 ## Install
 
 Requires React and React DOM 19.2 or newer in the 19.x series, and a bundler that handles `new URL(asset, import.meta.url)`. The package ships ESM and TypeScript declarations.
 
 ```sh
-npm install --save-exact @savytskyi/charts@0.1.0
+npm install --save-exact @savytskyi/charts@0.2.0
 ```
 
 ```tsx
@@ -56,6 +56,7 @@ export default function App() {
         rows={rows}
         x={{ kind: 'time', value: 'day' }}
         series={[{ id: 'price', label: 'Price', value: 'price', color: '#f5b942' }]}
+        axisControls
         height={280}
       />
     </main>
@@ -76,11 +77,11 @@ const bars = largeOhlcv(240)
 const benchmark = { axis: 'time', series: largeLine(240) } as const
 
 export function FinancialCharts() {
-  const [sync] = useState(() => new ChartSyncGroup())
+  const [sync] = useState(() => new ChartSyncGroup({ retainRange: true }))
   return (
     <div className="savytskyi-charts" style={{ background: '#181a1d' }}>
       <OhlcvChart data={bars} sync={sync} priceScale="log" brush />
-      <ComparisonChart spec={benchmark} sync={sync} height={200} />
+      <ComparisonChart spec={benchmark} sync={sync} height={200} axisControls />
     </div>
   )
 }
@@ -97,10 +98,11 @@ import {
   type DepthProvider, type DepthView,
 } from '@savytskyi/charts/market-depth'
 
-export function LiquidityHeatmap({ loadFrame }: { loadFrame: DepthProvider }) {
+export function LiquidityHeatmap({ loadFrame, reference }: { loadFrame: DepthProvider; reference: number }) {
   const provider = useMemo(() => createDepthProvider(loadFrame), [loadFrame])
   const [view, setView] = useState<DepthView>({})
-  const { frame, loading, stale, error } = useDepthViewport(provider, view)
+  const [preview, setPreview] = useState(false)
+  const { frame, loading, error } = useDepthViewport(provider, view)
 
   if (!frame) return <p>{error ?? (loading ? 'Loading liquidity…' : 'No liquidity data')}</p>
   return (
@@ -108,12 +110,17 @@ export function LiquidityHeatmap({ loadFrame }: { loadFrame: DepthProvider }) {
       <MarketDepthCanvas
         {...frame}
         display={DEFAULT_DEPTH_DISPLAY}
-        view={stale ? view : undefined}
+        view={view}
+        timeZone="America/Chicago"
+        reference={reference}
+        onPreview={setPreview}
+        onResetAxis={axis => setView(current => axis === 'time' ? { prices: current.prices } : { time: current.time })}
         onNavigate={({ time, prices }) => setView(current => ({
           time: time ?? current.time,
           prices: prices ?? current.prices,
         }))}
       />
+      <p role="status">{error ?? (loading || preview ? 'Updating liquidity…' : '')}</p>
     </div>
   )
 }
@@ -141,7 +148,7 @@ const lightTheme = {
 export function LightChart({ spec }: { spec: ComparisonSpec }) {
   return (
     <div className="savytskyi-charts" style={{ background: '#fff' }}>
-      <ComparisonChart spec={spec} style={{ theme: lightTheme }} />
+      <ComparisonChart spec={spec} style={{ theme: lightTheme }} axisControls />
     </div>
   )
 }

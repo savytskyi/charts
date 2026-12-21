@@ -17,3 +17,25 @@ export function niceTicks(low: number, high: number, count: number): number[] {
   }
   return ticks
 }
+
+/** Paint axis marks and fit their labels within the plot at CSS-pixel coordinates. */
+export function drawTimeTickLabels(
+  ctx: CanvasRenderingContext2D,
+  ticks: readonly { at: number; label: string }[],
+  position: (at: number) => number,
+  left: number, width: number, marksY: number, labelsY: number,
+) {
+  ctx.textAlign = 'center'
+  const available = Math.max(1, width - 8)
+  let previousRight = -Infinity
+  for (const tick of ticks) {
+    const x = position(tick.at)
+    if (x < left || x > left + width) continue
+    ctx.fillRect(x, marksY, 1, 4)
+    const half = Math.min(ctx.measureText(tick.label).width, available) / 2
+    const center = Math.min(left + width - 4 - half, Math.max(left + 4 + half, x))
+    if (center - half < previousRight + 8) continue
+    ctx.fillText(tick.label, center, labelsY, available)
+    previousRight = center + half
+  }
+}

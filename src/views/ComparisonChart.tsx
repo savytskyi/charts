@@ -11,7 +11,7 @@ import { createPortal } from 'react-dom'
 import {
   mountCategoryComparison, mountLineComparison, mountNumericComparison,
   type CategoryComparisonSeries, type ComparisonSeries, type ElapsedStyle, type NumericComparisonSeries,
-  type ReferenceBaselines, type TimeAnnotations, type TimeRegion,
+  type ManualComparisonViewport, type ReferenceBaselines, type TimeAnnotations, type TimeRegion,
 } from '../engine/controller/line-chart.js'
 import { mountHistoryBrush } from '../engine/controller/history-brush.js'
 import type { VisibleTimeRange } from '../engine/link.js'
@@ -29,6 +29,7 @@ export type ComparisonSpec = { regions?: TimeRegion[]; annotations?: TimeAnnotat
 export interface LegendEntry { id: string; label: string; color: string; kind?: string; dashed?: boolean; visible?: boolean }
 
 type Handle = {
+  resetView(): void
   dispose(): void
   setVisible(id: string, visible: boolean): void
   setVisibleTimeRange?(range: VisibleTimeRange): void
@@ -37,7 +38,7 @@ type Handle = {
   setVisibleRange(range: VisibleTimeRange): void
 }
 
-export function ComparisonChart({ spec, style, references, height = 320, sync, range, brush, ariaLabel, legendVisible = true, tooltip }: {
+export function ComparisonChart({ spec, style, references, height = 320, sync, range, brush, ariaLabel, legendVisible = true, axisControls = false, tooltip }: {
   spec: ComparisonSpec
   style?: ElapsedStyle
   references?: ReferenceBaselines
@@ -50,8 +51,10 @@ export function ComparisonChart({ spec, style, references, height = 320, sync, r
   brush?: boolean
   ariaLabel?: string
   legendVisible?: boolean
+  axisControls?: boolean
   tooltip?: (row: number | null, coordinate: number, hidden: ReadonlySet<string>) => ReactNode
 }) {
+  const manualViewport = useRef<ManualComparisonViewport>({})
   const host = useRef<HTMLDivElement>(null)
   const brushSync = useRef<(() => void) | null>(null)
   // A 'sessions' group with a candlestick chart: draw on its session axis and end where its plot ends.
@@ -66,6 +69,7 @@ export function ComparisonChart({ spec, style, references, height = 320, sync, r
     const full: ElapsedStyle = { theme: COMPARISON_THEME, markerColors: MARKER_COLORS, yTicks: true,
       formatAxis: { left: v => axisTick(v, ''), right: v => axisTick(v, '') }, ...style,
       ...(sessionAxis ? { sessionAxis } : {}),
+      ...(axisControls ? { manualViewport: manualViewport.current } : {}),
       renderTooltip: hasTooltip ? (element, coordinate, row) => {
         if (coordinate === null) return
         setTip(previous => previous?.element === element && previous.row === row && previous.coordinate === coordinate
@@ -113,7 +117,7 @@ export function ComparisonChart({ spec, style, references, height = 320, sync, r
     }
     return mounted
     // Remount only when the data or presentation changes (visibility is applied in place below).
-  }, [spec, style, references, brush, sessionAxis, hasTooltip])
+  }, [spec, style, references, brush, sessionAxis, hasTooltip, axisControls])
 
   useEffect(() => {
     if (!chart) return
@@ -146,6 +150,8 @@ export function ComparisonChart({ spec, style, references, height = 320, sync, r
       else next.add(id)
       return next
     })} /> : null}
+    {axisControls && <button type="button" className="rounded border border-edge px-2 py-1 text-xs"
+      disabled={!chart} onClick={() => chart?.resetView()}>Reset View</button>}
     <div ref={host} aria-label={ariaLabel} style={{ height: typeof height === 'number' ? height : undefined, flex: typeof height === 'string' ? '1 1 0%' : undefined, paddingRight: sessionAxis ? groupInset : undefined }} className="relative w-full"
       data-spacing={sessionAxis ? 'sessions' : 'calendar'} />
     {chart && tip?.element.isConnected && tooltip ? createPortal(tooltip(tip.row, tip.coordinate, hidden), tip.element) : null}

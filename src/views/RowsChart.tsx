@@ -4,7 +4,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { NoData } from '../components/presentation.js'
 import { axisTick, formatValue } from '../core/format.js'
-import { timeTicks } from '../core/time.js'
+import { intradayTimeTicks, timeTicks } from '../core/time.js'
 import { prepareChartRows, readRowValue, type RowAccessor, type RowAxis, type RowValue } from '../core/rows.js'
 export type { RowAxis } from '../core/rows.js'
 import type { AnnotationStyle, BarAppearance, ComparisonSeries, ElapsedStyle, PointAppearance, TimeAnnotations, TimeRegion } from '../engine/controller/line-chart.js'
@@ -122,6 +122,7 @@ export interface RowsChartProps<Row> {
   brush?: boolean
   legend?: boolean
   hideXTicks?: boolean
+  axisControls?: boolean
   horizontalBars?: boolean
   mapLinkedCrosshair?: ElapsedStyle['mapLinkedCrosshair']
   ariaLabel?: string
@@ -132,7 +133,7 @@ export interface RowsChartProps<Row> {
 }
 
 export function RowsChart<Row>({
-  rows, x, series, units, formatAxis, fixedAxis, domain, axisLabels, yTicks, references, annotations, regions, vertical, points, shading, height, brush, legend, hideXTicks, horizontalBars, mapLinkedCrosshair, ariaLabel, sync, onSelect, onDragRange, tooltip,
+  rows, x, series, units, formatAxis, fixedAxis, domain, axisLabels, yTicks, references, annotations, regions, vertical, points, shading, height, brush, legend, hideXTicks, axisControls, horizontalBars, mapLinkedCrosshair, ariaLabel, sync, onSelect, onDragRange, tooltip,
 }: RowsChartProps<Row>) {
   const prepared = useMemo(() => prepareChartRows(rows, x), [rows, x])
   const lookup = useMemo(() => new Map(prepared.map(row => [row.coordinate, row])), [prepared])
@@ -257,6 +258,7 @@ export function RowsChart<Row>({
           at: item.coordinate, label: x.tick?.(String(item.label)) ?? String(item.label),
         }))
       }
+      if (x.kind === 'time' && x.timeZone && !x.ticks) return intradayTimeTicks(start, end, width, x.timeZone)
       const count = Math.max(2, Math.floor(width / 90))
       const scale = x.kind === 'numeric' ? 10 ** (x.precision ?? 4) : 1
       const ticks = x.ticks?.map(value => value * scale) ?? (x.kind === 'time'
@@ -274,7 +276,7 @@ export function RowsChart<Row>({
   }), [axisLabels, domain, fixedAxis, formatAxis, hideXTicks, horizontalBars, left, lookup, mapLinkedCrosshair, onDragRange, onSelect, prepared, right, series, spec, x, yTicks])
 
   if (!spec) return <NoData />
-  return <ComparisonChart spec={spec} style={style} height={height} legendVisible={legend} brush={brush} ariaLabel={ariaLabel} sync={sync}
+  return <ComparisonChart spec={spec} style={style} height={height} legendVisible={legend} axisControls={axisControls} brush={brush} ariaLabel={ariaLabel} sync={sync}
     tooltip={tooltip ? (coordinate, _, hidden) => {
       const item = coordinate === null ? undefined : lookup.get(coordinate)
       if (!item) return null

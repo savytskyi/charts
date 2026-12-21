@@ -587,6 +587,12 @@ export class LineComparisonHandle {
         wasm.linecomparisonhandle_autoscale(this.__wbg_ptr);
     }
     /**
+     * @param {boolean} right
+     */
+    clear_fixed_axis(right) {
+        wasm.linecomparisonhandle_clear_fixed_axis(this.__wbg_ptr, right);
+    }
+    /**
      * @param {number} index
      * @param {number} baseline
      */

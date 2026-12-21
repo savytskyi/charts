@@ -9,6 +9,7 @@ import { createServer } from 'vite'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const output = new URL('../docs/images/', import.meta.url)
+const selected = new Set(process.argv.slice(2))
 const galleryUrl = process.env.CHARTS_GALLERY_URL
 const server = galleryUrl ? null : await createServer({
   root, server: { host: '127.0.0.1', port: 0 },
@@ -45,6 +46,7 @@ try {
   const encoder = await browser.newPage()
 
   async function capture(id, name = id, overlay) {
+    if (selected.size && !selected.has(name)) return
     const panel = page.locator(`[data-example="${id}"]`)
     await panel.waitFor()
     await page.waitForFunction(id => {
@@ -82,6 +84,7 @@ try {
   await capture('market-depth')
   await page.setViewportSize({ width: 790, height: 900 })
   await capture('linked', 'linked', '[role="img"]')
+  await capture('manual-axes')
   await page.setViewportSize({ width: 650, height: 900 })
   for (const id of ['ohlc', 'line', 'stacked', 'category', 'horizontal', 'numeric', 'area', 'matrix',
     'quadrant', 'seasonality', 'heatmap', 'scatter', 'histogram', 'curve', 'spreads', 'returns']) {

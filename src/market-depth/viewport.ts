@@ -18,6 +18,8 @@ export type Heatmap = {
   low_price?: number | null; price_step?: number | null
   quantity_unit?: string; price_unit?: string; aggregation?: string
   gaps?: [Epoch, Epoch, string][]; trade_coverage?: [string, Interval[]][]; trade_pending?: Interval[]; base_unit?: string; channels?: string[]; depth?: Interval[]; market?: Interval[]
+  partial_columns?: Interval[]
+  book_coverage?: { verified: Interval[]; unchanged: Interval[] }
   last?: ([number, number] | null)[]; trade_points?: Trade[]
   quotes?: (readonly [number, number | string | null, number | string | null])[]; quote_seconds?: number
   candles?: (readonly [seconds: number, open: number, high: number, low: number, close: number])[]
@@ -46,8 +48,11 @@ export function priceRange(data: Heatmap): Range | undefined {
   return [low - step / 2, low + (data.rows - .5) * step]
 }
 
+export const depthInsets = { left: 64, right: 80, top: 10, bottom: 32 } as const
+
 export function plot(width: number, height: number) {
-  return { left: 6, top: 10, width: Math.max(1, width - 95), height: Math.max(1, height - 42) }
+  const { left, right, top, bottom } = depthInsets
+  return { left, top, width: Math.max(1, width - left - right), height: Math.max(1, height - top - bottom) }
 }
 
 export function transform([a, b]: Range, factor: number, center: number, shift = 0): Range {
@@ -56,10 +61,10 @@ export function transform([a, b]: Range, factor: number, center: number, shift =
   return [anchor - delta * factor * center + shift * delta, anchor + delta * factor * (1 - center) + shift * delta]
 }
 
-export function clampTime(range: Range, bounds: Range, maxSpan: number, minSpan = 10_000): Range {
+export function clampTime(range: Range, bounds: Range, maxSpan: number, minSpan = 10_000, anchor = .5): Range {
   const [a, b] = bounds
   const span = Math.min(b - a, maxSpan, Math.max(minSpan, range[1] - range[0]))
-  const start = Math.min(b - span, Math.max(a, (range[0] + range[1] - span) / 2))
+  const start = Math.min(b - span, Math.max(a, range[0] + (range[1] - range[0] - span) * anchor))
   return [start, start + span]
 }
 
@@ -74,21 +79,25 @@ export function inIntervals(stamp: number, intervals?: Interval[]) {
   return intervals?.some(([a, b]) => milliseconds(a) <= stamp && stamp < milliseconds(b)) ?? false
 }
 
-export function inspect(data: Heatmap, values: Float32Array | undefined, point: PlotPoint) {
+export function inspect(data: Heatmap, values: Float32Array | undefined, point: PlotPoint,
+  time: Range = [milliseconds(data.start_ns), milliseconds(data.end_ns)], visiblePrices?: Range) {
   const prices = priceRange(data)
   const rows = data.rows ?? 0
-  const col = Math.min(data.columns - 1, Math.floor(point.x * data.columns))
-  const row = Math.min(rows - 1, Math.floor((1 - point.y) * rows))
-  const stamp = milliseconds(data.start_ns) + point.x * (milliseconds(data.end_ns) - milliseconds(data.start_ns))
+  const stamp = time[0] + point.x * (time[1] - time[0])
+  const col = Math.floor((stamp - milliseconds(data.start_ns)) / (data.bin_seconds * 1000))
+  const visible = visiblePrices ?? prices
+  const cursorPrice = visible && visible[1] - point.y * (visible[1] - visible[0])
   const step = prices && (prices[1] - prices[0]) / rows
-  const price = prices && step && prices[0] + (row + .5) * step
+  const row = prices && step && cursorPrice !== undefined ? Math.floor((cursorPrice - prices[0]) / step) : -1
+  const inRaster = row >= 0 && row < rows && col >= 0 && col < data.columns
+  const price = prices && step && inRaster ? prices[0] + (row + .5) * step : cursorPrice
   const gap = data.gaps?.find(([a, b]) => milliseconds(a) <= stamp && stamp < milliseconds(b))?.[2]
   const covered = !gap && inIntervals(stamp, data.depth)
-  const liquidity = prices && values && covered ? data.channels?.map((channel, i) => {
+  const liquidity = values && covered && inRaster ? data.channels?.map((channel, i) => {
     const value = values[(i * rows + (rows - 1 - row)) * data.columns + col]
     return [channel, value] as const
   }) : undefined
-  return { stamp, price, covered, gap, liquidity, trades: (data.trade_points ?? []).filter(([offset, px]) =>
-    price != null && step && Math.abs(px - price) <= step / 2 &&
-    Math.floor(offset / data.bin_seconds) === col) }
+  return { stamp, price, cursorPrice, column: col, row, covered, gap, liquidity,
+    trades: (data.trade_points ?? []).filter(([offset, px]) => price != null && step &&
+      Math.abs(px - price) <= step / 2 && Math.floor(offset / data.bin_seconds) === col) }
 }

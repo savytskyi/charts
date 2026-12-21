@@ -43,6 +43,11 @@ export class TimeLinkGroup implements TimeLink {
   #range: VisibleTimeRange | undefined
   #cursorOwner: LinkMember | undefined
   #cursor: number | null = null
+  #retainRange: boolean
+
+  constructor({ retainRange = false }: { retainRange?: boolean } = {}) {
+    this.#retainRange = retainRange
+  }
 
   connect(member: LinkMember): LinkConnection {
     this.#members.add(member)
@@ -68,7 +73,7 @@ export class TimeLinkGroup implements TimeLink {
         if (!this.#members.delete(member)) return
         this.#updateCrosshair(member, null)
         if (this.#members.size) this.#updateDomains()
-        else this.#setRange(undefined)
+        else if (!this.#retainRange) this.#setRange(undefined)
       },
     }
   }

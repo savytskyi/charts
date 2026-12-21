@@ -54,3 +54,12 @@ export function normalizeWheel(e: WheelLike, pagePx: number): WheelIntent {
 function clampFactor(f: number): number {
   return Math.min(MAX_STEP, Math.max(1 / MAX_STEP, f))
 }
+
+/** Scale around the gesture's initial axis coordinate; limit jumps outside pointer capture. */
+export function axisDragFactor(distance: number) {
+  return Math.exp(Math.max(-4, Math.min(4, distance * 3)))
+}
+
+export function axisFraction(fraction: number) {
+  return Math.max(0, Math.min(1, fraction))
+}

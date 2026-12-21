@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Kyrylo Savytskyi
 // SPDX-License-Identifier: MIT
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ChartSyncGroup, ComparisonChart, ConfiguredDatasetChart, MatrixChart, OhlcvChart, RowsChart, StatisticalChart, type ChartConfig, type ChartDataset, type SeriesDataset } from '../index.js'
-import { clampTime, createDepthProvider, DEFAULT_DEPTH_DISPLAY, MarketDepthCanvas, transform, useDepthViewport, type DepthView, type Display } from '../market-depth/index.js'
+import { clampTime, createDepthProvider, DEFAULT_DEPTH_DISPLAY, depthReference, MarketDepthCanvas, transform, useDepthViewport, type DepthView, type Display } from '../market-depth/index.js'
 import { categorySeries, fanSeries, largeLine, largeOhlcv, quadrantScatter, smileSeries, stackedSeries, strikeMatrix } from './fixtures.js'
 import { BOUNDS, INITIAL, syntheticDepth } from './depth-fixture.js'
 import '../styles.css'
@@ -51,6 +51,14 @@ const category = categorySeries()
 const categoryKeys = [...category[0].data.category]
 const regions = [{ name: 'North', change: 8.4 }, { name: 'South', change: -4.2 }, { name: 'West', change: 2.7 }]
 const depthProvider = createDepthProvider(syntheticDepth)
+const inspectionTime = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Chicago',
+})
+const intradayRows = Array.from({ length: 49 }, (_, i) => ({
+  time: Date.UTC(2026, 10, 1, 4, i * 5), price: 99 + Math.sin(i / 5) * 2 + i / 20,
+}))
+const intradaySeries = [{ id: 'price', label: 'Price', value: 'price', color: '#f5b942' }]
+const intradayAxis = { kind: 'time', value: 'time', timeZone: 'America/Chicago' } as const
 
 function DepthExample() {
   const [view, setView] = useState<DepthView>({ time: INITIAL })
@@ -58,29 +66,46 @@ function DepthExample() {
   const [bubbles, setBubbles] = useState(true)
   const [preview, setPreview] = useState(false)
   const [inspection, setInspection] = useState('')
+  const [navigationKey, setNavigationKey] = useState(0)
   const display = useMemo(() => ({ ...DEFAULT_DEPTH_DISPLAY, overlay: mode, bubbles }), [mode, bubbles])
-  const { frame, loading, stale, error } = useDepthViewport(depthProvider, view)
+  const { frame, loading, error } = useDepthViewport(depthProvider, view)
+  const [reference, setReference] = useState<number>()
+  const values = frame?.values
+  useEffect(() => {
+    if (values) setReference(previous => previous ?? depthReference(values))
+  }, [values])
   return <>
     <div className="controls">
       <button onClick={() => setView({ ...view, time: clampTime(transform(view.time ?? INITIAL, 1, .5, -.8), BOUNDS, Infinity) })}>Earlier</button>
       <button onClick={() => setView({ ...view, time: clampTime(transform(view.time ?? INITIAL, .5, .5), BOUNDS, Infinity) })}>Zoom time</button>
-      <button onClick={() => setView({ time: INITIAL })}>Reset Market Depth</button>
+      <button onClick={() => { setNavigationKey(key => key + 1); setView({ time: INITIAL }) }}>Reset Market Depth</button>
       <label>Price overlay <select value={mode} onChange={event => setMode(event.target.value as Display['overlay'])}>
         <option value="last">Last trade</option><option value="candles">Candles</option><option value="none">None</option>
       </select></label>
       <label><input type="checkbox" checked={bubbles} onChange={event => setBubbles(event.target.checked)} /> Executed trades</label>
     </div>
-    {frame && <div className="depth-plot"><MarketDepthCanvas {...frame} view={stale ? view : undefined} bounds={BOUNDS} display={display}
+    {frame && <div className="depth-plot"><MarketDepthCanvas {...frame} view={view} bounds={BOUNDS} display={display}
+      reference={reference} navigationKey={navigationKey} timeZone="America/Chicago"
+      onResetAxis={axis => setView(current => axis === 'time' ? { ...current, time: INITIAL } : { ...current, prices: undefined })}
       onNavigate={next => setView(current => ({ time: next.time ?? current.time, prices: next.prices ?? current.prices }))}
-      onPreview={setPreview} onInspect={cell => setInspection(cell ? `${new Date(cell.stamp).toISOString()} · ${cell.price?.toFixed(2) ?? '—'} · ${cell.gap ?? (cell.covered ? 'Observed liquidity' : 'No observation')}` : '')} /></div>}
-    <p role="status">{error ?? (preview || loading ? 'Updating view' : inspection || 'Drag to pan. Wheel to zoom time. Alt + wheel to zoom price.')}</p>
+      onPreview={setPreview} onInspect={cell => {
+        const quantities = cell?.liquidity?.map(([side, size]) => `${side} ${size.toFixed(1)}`) ?? []
+        const trades = cell?.trades.map(([, price, side, size]) =>
+          `${side === 0 ? 'Sell' : 'Buy'} ${size.toFixed(1)} @ ${price.toFixed(2)}`) ?? []
+        setInspection(cell ? [inspectionTime.format(cell.stamp), cell.price?.toFixed(2),
+          cell.gap ?? (cell.covered ? 'Observed liquidity' : 'No observation'), ...quantities, ...trades].filter(Boolean).join(' · ') : '')
+      }} /></div>}
+    <p role="status">{error ?? (preview || loading ? 'Updating view' : inspection || 'Drag the plot to pan. Drag or scroll an axis to scale. Double-click an axis to reset.')}</p>
+    <p>America/Chicago · Amber band shows partial coverage. Green shows verified book coverage. Gold shows an unchanged book.</p>
   </>
 }
 
 function App() {
   const [theme, setTheme] = useState('yellow')
   const [scale, setScale] = useState<'linear' | 'log' | 'percent'>('linear')
-  const [group] = useState(() => new ChartSyncGroup())
+  const [group] = useState(() => new ChartSyncGroup({ retainRange: true }))
+  const [refresh, setRefresh] = useState(0)
+  const refreshedRows = useMemo(() => intradayRows.slice(), [refresh])
   return <main className="savytskyi-charts" data-accent={theme}>
     <header><h1>Savytskyi Charts</h1><p>Interactive examples with deterministic synthetic data.</p>
       <label>Theme <select value={theme} onChange={event => {
@@ -96,7 +121,14 @@ function App() {
         <option value="linear">Linear</option><option value="log">Log</option><option value="percent">Percent</option>
       </select></label>
       <OhlcvChart data={candles} sync={group} brush priceScale={scale} range={candleRange} height={300} legend="SYNTH" />
-      <ComparisonChart spec={linkedSpec} range={candleRange} sync={group} height={205} />
+      <ComparisonChart spec={linkedSpec} range={candleRange} sync={group} height={205} axisControls />
+    </ChartExample>
+    <ChartExample id="manual-axes" title="Manual axes · America/Chicago">
+      <div className="controls">
+        <button onClick={() => setRefresh(count => count + 1)}>Refresh data</button>
+        <span>Drag or scroll either axis, then refresh to see the bounds persist.</span>
+      </div>
+      <RowsChart rows={refreshedRows} x={intradayAxis} series={intradaySeries} height={260} axisControls />
     </ChartExample>
     <ChartExample id="ohlc" title="OHLC bars and volume">
       <OhlcvChart data={candles} range={ohlcRange} height={300} legend="SYNTH" />

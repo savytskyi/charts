@@ -5,7 +5,7 @@ export type RowAccessor<Row> = string | number | ((row: Row) => unknown)
 
 export type RowAxis<Row> = { value: RowAccessor<Row> } & (
   | { kind: 'category'; tick?: (value: string) => string; ticks?: readonly (string | number)[] }
-  | { kind: 'time' | 'numeric'; tick?: (value: number) => string; ticks?: readonly number[]; precision?: number; domain?: readonly [number, number] }
+  | { kind: 'time' | 'numeric'; tick?: (value: number) => string; ticks?: readonly number[]; precision?: number; domain?: readonly [number, number]; timeZone?: string }
 )
 
 export type RowValue = number | [number, number] | null

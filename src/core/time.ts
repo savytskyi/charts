@@ -106,6 +106,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const formatters = new Map<string, Intl.DateTimeFormat>()
 
 function zoned(ms: number, timezone: string): { y: number; mo: number; d: number; h: number; mi: number } {
+  if (timezone === 'UTC') {
+    const d = new Date(ms)
+    return { y: d.getUTCFullYear(), mo: d.getUTCMonth(), d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() }
+  }
   let format = formatters.get(timezone)
   if (!format) {
     format = new Intl.DateTimeFormat('en-US', {
@@ -195,6 +199,49 @@ export function formatTimeTick(ms: number, unit: TickUnit, basis: TimeBasis, tim
   if (unit === 'month') return c.mo === 0 ? String(c.y) : `${MONTHS[c.mo]} ${String(c.y).slice(2)}`
   if (unit === 'day' || (c.h === 0 && c.mi === 0)) return `${c.d} ${MONTHS[c.mo]}`
   return `${String(c.h).padStart(2, '0')}:${String(c.mi).padStart(2, '0')}`
+}
+
+const INTRADAY_STEPS = [1, 2, 5, 10, 15, 30, 60, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200]
+
+/** Elapsed ticks aligned to the display zone, including on both sides of a clock change. */
+export function intradayTimeTicks(start: number, end: number, width: number, zone: string) {
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return []
+  const count = Math.max(2, Math.floor(width / 82))
+  const seconds = INTRADAY_STEPS.find(step => (end - start) <= count * step * 1000)
+  const { at: transitions, offset } = zone === 'UTC' ? { at: [start], offset: [0] } : offsetTransitions(zone, start, end)
+  if (seconds === undefined) {
+    // Generate calendar ticks in wall-clock time, then map each tick back with its own offset.
+    const localStart = start + offset[0] * 60_000
+    const localEnd = end + offset.at(-1)! * 60_000
+    const { ticks, unit } = timeTicks(localStart, localEnd, 'period', undefined, count)
+    return ticks.flatMap(local => {
+      const stamp = offset.map(minutes => local - minutes * 60_000).find((candidate, i) =>
+        candidate >= transitions[i] && candidate < (transitions[i + 1] ?? Infinity) && candidate <= end)
+      return stamp === undefined ? [] : [{ at: stamp, label: formatTimeTick(local, unit, 'period') }]
+    })
+  }
+  const step = seconds * 1000
+  const ticks = transitions.flatMap((lo, i) => {
+    const shift = offset[i] * 60_000
+    const next = transitions[i + 1] ?? Infinity
+    const entries: number[] = []
+    for (let t = Math.ceil((lo + shift) / step) * step - shift; t <= end && t < next; t += step) entries.push(t)
+    return entries
+  })
+  let previousDate = ''
+  const entries = ticks.map(at => {
+    const { y, mo, d, h, mi } = zoned(at, zone)
+    const date = `${y}-${mo}-${d}`
+    const showDate = previousDate !== date
+    previousDate = date
+    const time = `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`
+    const full = seconds < 60 ? `${time}:${String(new Date(at).getUTCSeconds()).padStart(2, '0')}` : time
+    return { at, date, time: full, label: showDate ? `${d} ${MONTHS[mo]} ${full}` : full }
+  })
+  return entries.map(({ at, date, time, label }) => ({
+    at, label: entries.some(other => other.at !== at && other.date === date && other.time === time)
+      ? `${label} ${zoneAbbreviation(at, zone)}` : label,
+  }))
 }
 
 function zoneAbbreviation(ms: number, timezone: string): string {
