@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Time parsing, frequency, range windows and labels for every chart engine.
 //
 // Range presets reuse a common rule: a window is anchored to the dataset's final

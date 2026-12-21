@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { useMemo, type ReactNode } from 'react'
 import { NoData } from '../components/presentation.js'
 import { axisTick, formatValue } from '../core/format.js'

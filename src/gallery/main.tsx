@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ChartSyncGroup, ComparisonChart, ConfiguredDatasetChart, MatrixChart, OhlcvChart, RowsChart, StatisticalChart, type ChartConfig, type ChartDataset, type SeriesDataset } from '../index.js'

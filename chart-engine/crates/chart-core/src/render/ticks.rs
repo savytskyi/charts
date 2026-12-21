@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Axis tick generation.
 //!
 //! **Price ticks** sit at absolute multiples of a "nice" step (1, 2, 2.5, 5 ×

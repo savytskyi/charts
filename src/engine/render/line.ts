@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Limit the slope to preserve monotonicity between adjacent observations.
 function slope(before: number, after: number, left: number, right: number) {
   if (!left || !right || Math.sign(before) !== Math.sign(after)) return 0

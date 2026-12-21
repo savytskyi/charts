@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Horizontal time scale: bar index ↔ x, pan, zoom, right edge, follow-latest.
 //!
 //! STABLE CONTRACT (ADR-002).

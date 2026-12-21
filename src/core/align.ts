@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Series transforms, multi-series alignment and display downsampling.
 //
 // Alignment never changes what a series says. Series of different frequencies (daily prices beside weekly stocks)

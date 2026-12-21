@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Render geometry: the per-chart scene (`Chart`), the versioned buffer
 //! protocol, axis ticks and label text. STABLE CONTRACT (ADR-003).
 

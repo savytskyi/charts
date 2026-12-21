@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Release-event markers (ADR-005): grouping of overlapping markers and the
 //! tooltip text. Placement on bars is in [`crate::events`]; geometry is written
 //! by `scene`.

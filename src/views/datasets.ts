@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Pure adapters from resolved, engine-neutral chart data (core/) to the engine's dataset shapes. No DOM, WASM or CSS
 // imports, so they are unit-tested in Node.
 

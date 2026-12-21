@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Relationships and distributions computed from observations: date-matched pairs, least-squares fit, histogram bins
 // and percentiles. Pure; unit-tested. Pairs never use a stale observation: an x value is matched to a y observation
 // only when it is the latest x at or before that date and no older than the x series' contiguous gap.

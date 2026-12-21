@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Release-event markers and tooltip (ADR-005, protocol v3). Data is hand-built;
 //! bar ends in the property test come from an independent reference (fixed
 //! session hours), not from `BarClock`. The synthetic-calendar placements

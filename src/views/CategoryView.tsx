@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // A resolved category chart (seasonality slots, futures delivery months; core/resolve.ts) on the engine's
 // category-axis comparison chart. Every key has equal width, including keys without observations.
 

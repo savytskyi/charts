@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export function canvasLayer(className: string) {
   const canvas = document.createElement("canvas")
   canvas.className = className

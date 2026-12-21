@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export type MatrixColorScale = ({ kind: "sequential"; min?: number; max?: number }
   | { kind: "diverging"; min?: number; max?: number; center?: number; neutralBand?: number }) & { palette?: "market" };
 

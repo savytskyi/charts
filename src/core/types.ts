@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Engine-neutral chart datasets. Adapters (src/charts/data) turn API payloads into these shapes; chart engines
 // (src/charts/engines) render them. Neither side knows the other's details.
 //

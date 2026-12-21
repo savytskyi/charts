@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Time series → matrix layouts for heatmaps. Cells hold only observed values; a month without observations is null.
 
 import type { MatrixDataset, SeriesDataset } from './types.js'

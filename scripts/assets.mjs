@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { copyFileSync, cpSync } from 'node:fs'
 
 for (const asset of ['styles.css', 'NotoSans-Regular-latin.woff2']) {

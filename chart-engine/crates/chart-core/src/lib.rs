@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Pure Rust chart model: series, time axis, scales, viewport, LOD, geometry
 //! and hit-testing. No browser, server, database or provider dependencies.
 //!

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Mounts a framework-free engine chart into a host element and disposes it on change or unmount. The mount is async
 // (the WASM module loads once per page); a mount that resolves after its effect was cleaned up is disposed at once.
 

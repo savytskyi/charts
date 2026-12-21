@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Chart controller (CHART_FEEL_SPEC §8): lives outside React. Input events only
 // accumulate pending state; one requestAnimationFrame applies it to the core in a fixed
 // order (resize → commands → drag/pan → zoom → price zoom → pointer), renders only dirty

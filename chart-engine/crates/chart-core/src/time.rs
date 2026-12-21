@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Canonical time primitives: UTC instants and chart intervals.
 //!
 //! STABLE CONTRACT (ADR-001). `domain` re-exports these types so the server and

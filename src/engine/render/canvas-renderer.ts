@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Canvas 2D renderer for protocol v3 (ADR-003/004/005). Two stacked canvases: main (grid,
 // volume, price bars, earnings markers, last price, axes) and overlay (crosshair, its labels,
 // the OHLCV legend, the event tooltip). Draws

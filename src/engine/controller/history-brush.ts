@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // History navigator (from Platform research-widgets/src/history-brush.ts): two sliders select observation bounds
 // while the chart keeps owning its viewport, so wheel and drag navigation and the sliders stay in step.
 import type { VisibleTimeRange } from "../link.js"

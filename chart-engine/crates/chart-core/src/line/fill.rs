@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Paired, clipped fill geometry on the comparison viewport.
 use super::{Bucket, LineSeries, VisibleRows, index_values, ordinate};
 use std::ops::Range;

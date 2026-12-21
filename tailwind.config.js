@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 const tokens = ['ink', 'panel', 'edge', 'hover', 'subtle', 'muted', 'foreground', 'accent', 'accent-text']
 const colors = Object.fromEntries(tokens.map(name => [name, `rgb(var(--color-${name}) / <alpha-value>)`]))
 

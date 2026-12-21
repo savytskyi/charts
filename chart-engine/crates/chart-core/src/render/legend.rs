@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! OHLCV legend (ADR-004): the values for one bar or LOD bucket, the bounds that
 //! fix every value slot's width for a loaded series, and the slot layout.
 //!

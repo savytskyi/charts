@@ -1,4 +1,4 @@
-# Standalone chart engine for the Savytskyi Research frontend.
+# Standalone chart engine for Savytskyi Charts.
 [workspace]
 resolver = "3"
 members = ["crates/chart-core", "crates/chart-wasm"]
@@ -8,7 +8,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100.0"
 publish = false
-license = "AGPL-3.0-only"
+license = "MIT"
 
 [workspace.dependencies]
 chart-core = { path = "crates/chart-core" }

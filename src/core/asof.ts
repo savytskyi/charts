@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // As-of reading of aligned series at a cursor time: each series shows its latest observation at or before the cursor
 // with that observation's own date, "No observation" inside a gap (or before its first observation) and "Missing" for
 // an explicit null. Pure, so the tooltip rule is unit-tested independently of any engine.

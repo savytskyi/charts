@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export { ConfiguredDatasetChart } from './components/ConfiguredChart.js'
 export { ChartFrame, QualityNote } from './components/ChartFrame.js'
 export { RowsChart, type RowAxis, type RowSeries, type RowsChartProps } from './views/RowsChart.js'

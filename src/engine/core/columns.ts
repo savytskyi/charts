@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // OhlcvDataset (engine-neutral, nullable) → the WASM engine's typed columns.
 //
 // The engine draws one slot per bar and requires finite O/H/L/C. A bar with a missing price is left out and counted

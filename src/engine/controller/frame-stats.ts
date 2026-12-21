@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Frame timing for the dev overlay (and later the benchmark route). Fixed-size ring
 // buffers; percentiles use the nearest-rank method on a sorted copy (off the hot path).
 

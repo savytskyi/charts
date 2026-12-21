@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Label text. Formatting is decided here (one authority); the platform only
 //! draws the strings. All output is ASCII so widths come from the advance table.
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Seasonal comparison of one series: each year as a path over calendar slots, with the prior years' range (min–max),
 // and average. Computed from observations only: a slot without an observation in a year is missing for that year,
 // never filled. Pure; unit-tested.

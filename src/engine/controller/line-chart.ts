@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { CHART_FONT_PX, chartFont } from "../render/text.js"
 import { LineComparisonHandle } from "../wasm/chart_wasm.js"
 import { memory } from "../wasm.js"

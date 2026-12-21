@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! wasm-bindgen boundary for `chart-core`. Only marshalling lives here; no chart logic.
 //!
 //! One `ChartHandle` per chart. Data enters in one call (typed arrays copied

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // A resolved time-series configuration (core/resolve.ts) on the engine's elapsed-time comparison chart.
 //
 // Dashboard rules kept from the previous Recharts engine: lines break across missed periods (masked break rows from

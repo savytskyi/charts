@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Timing diagnostics for the same pixel partition, extent tree and vertex writer used on zoom.
 use super::*;
 use std::{hint::black_box, time::Instant};

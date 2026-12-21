@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Chart font + text metrics behind a small interface (ADR-003): the advance table is
 // measured once from the *loaded* chart font with kerning off and handed to the core,
 // which lays out every label. The renderer only draws strings at the given anchors.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // React host for the engine's matrix heatmap (engine/controller/matrix-heatmap.ts): category or numeric axes,
 // sequential or diverging color scales with a neutral band, provisional and missing cells, an optional price
 // overlay, wheel zoom, drag pan, keyboard inspection and selection.

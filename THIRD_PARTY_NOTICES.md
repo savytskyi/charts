@@ -1,7 +1,7 @@
 # Third-party notices
 
-The chart engine, renderer and synthetic fixtures derive from work by Kyrylo
-Savytskyi. The local extraction retains the source's AGPL-3.0-only terms.
+The original Savytskyi Charts source, examples and synthetic fixtures are
+available under the MIT License. Copyright (c) 2026 Kyrylo Savytskyi.
 
 The generated WebAssembly and bindings include Rust 1.100.0 standard library
 and compiler runtime code, wasm-bindgen and wasm-bindgen-shared 0.2.130, cfg-if

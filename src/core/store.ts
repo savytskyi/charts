@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Saved chart configurations live in this browser’s localStorage under one versioned key.
 // Invalid entries are retained and reported so an upgrade can recover them.
 

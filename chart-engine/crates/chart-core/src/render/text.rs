@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Text metrics supplied by the platform (Canvas measures the loaded chart font
 //! once), so label widths and overlap culling are computed deterministically in
 //! Rust without a per-frame JS round trip.

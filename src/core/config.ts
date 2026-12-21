@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Serializable chart configuration: what to draw, never the data. A configuration names datasets by their
 // namespaced IDs and is resolved through the dataset adapters at render time, so the same saved chart can be placed
 // on any page and always shows current data. Versioned: parse() upgrades older shapes and rejects unknown versions.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export type Epoch = string | number
 export type Interval = [Epoch, Epoch]
 export type Coverage = { ready: number; preparing: number; unavailable: number }

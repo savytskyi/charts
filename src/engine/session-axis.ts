@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Shared horizontal coordinate for charts linked to a candlestick chart. Candles are spaced by session (bar i is
 // centered at logical position i; weekends, holidays and missing sessions take no width). A SessionAxis built from
 // those bar times maps any time to the same logical position, so line, area and bar charts in the group can draw on

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { CHART_COLORS } from '../core/theme.js'
 
 type Epoch = string | number

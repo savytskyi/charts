@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Linear projection and hit testing for prepared statistical marks.
 use crate::render::ticks::{PriceTickParams, StepMemory, linear_ticks};
 

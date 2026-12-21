@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Exchange-local civil time from an explicit UTC-offset transition table.
 //!
 //! chart-core carries no tz database. The caller supplies the offsets of the

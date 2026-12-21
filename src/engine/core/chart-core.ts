@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // The controller talks to the chart core through this interface, so unit tests can
 // use a fake and the WASM details stay in one adapter.
 

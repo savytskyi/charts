@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export interface TimeEvent {
   id: string;
   timeMs: bigint;

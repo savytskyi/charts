@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Axis layout for moderate-density matrices. Coordinates are ordered in screen order.
 
 #[derive(Debug)]

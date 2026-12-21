@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export type RowAccessor<Row> = string | number | ((row: Row) => unknown)
 
 export type RowAxis<Row> = { value: RowAccessor<Row> } & (

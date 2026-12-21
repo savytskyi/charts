@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useState } from 'react'
 import type { DepthView } from './canvas.js'
 import { createReadCache } from './read-cache.js'

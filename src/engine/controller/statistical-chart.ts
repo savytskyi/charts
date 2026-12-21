@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { CHART_FONT_PX, chartFont } from "../render/text.js"
 import { StatisticalAxisHandle } from "../wasm/chart_wasm.js"
 import { canvasLayer, sizeLayer } from "../render/canvas-layer.js"

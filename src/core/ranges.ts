@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import type { CalendarFrequency } from './types.js'
 
 export const RANGE_MONTHS = [ ['1M', 1], ['3M', 3], ['6M', 6], ['1Y', 12], ['3Y', 36], ['5Y', 60], ['10Y', 120], ['20Y', 240], ['30Y', 360] ] as const

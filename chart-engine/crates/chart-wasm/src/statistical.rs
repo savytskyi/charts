@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 use chart_core::numeric_axis::NumericAxis;
 use wasm_bindgen::prelude::*;
 

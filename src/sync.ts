@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Chart link groups: the one synchronization mechanism. ChartSyncGroup is the engine's TimeLinkGroup (shared visible
 // range, crosshair time, union navigation domain; engine/link.ts) plus a React external store, so components can show
 // link state without joining the per-frame path. Canvas charts join with `connect` (through setTimeLink); React reads

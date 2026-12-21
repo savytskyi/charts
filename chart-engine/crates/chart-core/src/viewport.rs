@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Viewport: a time scale and a price scale kept consistent. Every operation
 //! runs the time-scale change, then re-runs the price update (autoscale,
 //! reference, fallback), and reports discrete changes for the UI.

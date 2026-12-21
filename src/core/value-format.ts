@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export function compactNumber(value: number | null | undefined, digits = 1) {
   if (value == null || !Number.isFinite(value)) return 'No data'
   return new Intl.NumberFormat('en-US', {

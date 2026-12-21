@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Value labels for charts. Unit rules live in lib/format.ts (formatValue) so a number reads the same in a chart
 // tooltip, a table and a stats strip; this module only adds axis ticks and color interpolation.
 

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Linear comparison viewports and indexed, gap-aware line geometry.
 use crate::{
     PointColumns,

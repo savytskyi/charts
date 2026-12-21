@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Monthly return statistics as tables (Platform research-widgets `monthlyReturnStatistics`): per calendar month the
 // window's sample, mean, median, positive/negative shares, best and worst years, the statistics before exclusions when
 // years are excluded, and the current year; a folded year × month table of every individual return; month rankings.

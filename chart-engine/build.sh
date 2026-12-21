@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Kyrylo Savytskyi
+# SPDX-License-Identifier: MIT
+
 # Builds the chart engine WASM module into src/engine/wasm/ (committed artifacts).
 #
 #   chart-engine/build.sh          rebuild only when the engine sources changed (stamp in BUILD_INFO.json)

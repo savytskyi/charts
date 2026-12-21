@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Reader for render protocol v3 layer buffers (ADR-003, ADR-004, ADR-005). Validates the header and
 // directory once per rebuilt layer; record access is plain typed-array indexing.
 

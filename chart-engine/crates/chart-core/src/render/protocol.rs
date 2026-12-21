@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Render geometry protocol v3: layout constants and the buffer writer.
 //!
 //! STABLE CONTRACT (ADR-003; v2 adds the overlay LEGEND section, ADR-004; v3

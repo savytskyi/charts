@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 const button = 'research-control rounded-panel border border-edge bg-elevated px-2.5 text-body font-medium text-accent-text hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40'
 
 export function LoadingState({ label = 'Loading local data…', compact = false }: { label?: string; compact?: boolean }) {

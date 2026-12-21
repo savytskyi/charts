@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // React host for the engine's comparison chart (engine/controller/line-chart.ts): lines, areas, range bands and
 // grouped or stacked bars on an elapsed-time, numeric or category axis, with left/right axes, shaded regions,
 // annotations, event markers, LOD for long histories, linked range and crosshair, and an optional history navigator.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Time links: charts that share an elapsed UTC axis share their visible range and crosshair time. One mechanism for
 // every engine: the comparison/line controller, the OHLCV controller and the React layer (src/charts/sync.ts
 // subclasses TimeLinkGroup to expose the state to components). Semantics from Platform's TimeLinkGroup:

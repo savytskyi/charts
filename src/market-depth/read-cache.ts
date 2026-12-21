@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 type Loader<T> = (signal: AbortSignal) => Promise<T>
 type Subscriber<T> = {
   resolve: (value: T) => void

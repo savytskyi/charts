@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Deterministic SYNTHETIC fixtures for the chart gallery: engine features the dashboard's real data does not exercise
 // yet (bands, stacks, numeric axes, quadrants, provisional cells, very large histories). Every chart built from these
 // is labelled "Synthetic" in the gallery. Never used outside the gallery and tests.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Device-pixel snapping (ADR-003). Inputs are CSS px from the core; outputs are
 // integer device px, so 1-px lines and candle bodies never straddle two pixels.
 

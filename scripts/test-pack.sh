@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Kyrylo Savytskyi
+# SPDX-License-Identifier: MIT
+
 # Install and test the actual tarball in a separate React project.
 set -euo pipefail
 

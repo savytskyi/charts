@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { CHART_COLORS } from '../core/theme.js'
 import { sizeLayer } from '../engine/render/canvas-layer.js'
 import { bubbleRadius, intensity, milliseconds, number, plot, priceRange, type Heatmap, type LiveDepth, type Range, type Trade, type WallMarker } from './viewport.js'

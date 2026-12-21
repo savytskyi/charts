@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Engine-neutral datasets → the WASM engine's typed columns. Pure; unit-tested.
 //
 // Line columns: the engine connects consecutive present rows and breaks only at a row whose `present` flag is 0. The

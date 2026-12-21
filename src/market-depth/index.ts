@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 export { MarketDepthCanvas, DEFAULT_DEPTH_DISPLAY, type MarketDepthCanvasProps } from './MarketDepthCanvas.js'
 export { createDepthProvider, useDepthViewport, type DepthProvider, type PreparedDepthFrame } from './provider.js'
 export { drawDepth, type DepthOverlay, type DepthView, type Display } from './canvas.js'

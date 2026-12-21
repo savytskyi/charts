@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Render protocol tests (ADR-003). Data is hand-built here; the 1M-bar
 //! fixture runs in `crates/chart-fixtures/tests/render.rs`.
 

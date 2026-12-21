@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import type { DepthProvider, Range } from '../market-depth/index.js'
 import { prng } from './fixtures.js'
 

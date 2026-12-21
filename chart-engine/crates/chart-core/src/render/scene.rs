@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! `Chart`: the per-chart render state machine. Owns the series, viewport,
 //! layout, crosshair, text metrics, both layer buffers and their dirty flags.
 //!

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Renders a ChartConfig with caller-supplied datasets, applies transforms and range, and picks
 // the view. Time charts (time series, candlesticks) always belong to a link group: the surrounding
 // <ChartSyncContext.Provider> group when there is one (shared range and crosshair across the page), otherwise a

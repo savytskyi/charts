@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Render geometry protocol v3 (ADR-003; v2 adds the overlay LEGEND section, ADR-004; v3 adds
 // EVENT_MARKERS to main and EVENT_TIP to the overlay, ADR-005).
 // Mirrors crates/chart-core/src/render/protocol.rs.

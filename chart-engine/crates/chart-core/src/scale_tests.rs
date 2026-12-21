@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Tests for time_scale, price_scale and viewport (ADR-002).
 //!
 //! Expected UTC values are written by hand from the NYSE schedule (EST = UTC−5,

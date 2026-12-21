@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Columnar (struct-of-arrays) series that the chart reads.
 //!
 //! STABLE CONTRACT (ADR-001). Invariants are checked once on construction/mutation

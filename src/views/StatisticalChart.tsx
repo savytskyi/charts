@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // React host for the engine's statistical chart (engine/controller/statistical-chart.ts): scatter plots with fitted
 // paths and quadrants, and histograms with percentile and observation markers. Adapters turn the resolvers' pairs and
 // bins (core/resolve.ts) into engine datasets.

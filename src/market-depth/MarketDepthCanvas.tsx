@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react'
 import { normalizeWheel } from '../engine/controller/wheel.js'
 import { drawDepth, type DepthOverlay, type DepthView, type Display } from './canvas.js'

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Tests for the LOD pyramid. Expected values come from brute-force scans
 //! written here (not `OhlcvColumns::price_extent`) or are computed by hand.
 //! Property-test volumes are whole numbers, so sums are exact in any order.

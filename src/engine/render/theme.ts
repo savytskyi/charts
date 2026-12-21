@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Style ids from the core → colors. Rust never emits colors (ADR-003).
 
 export interface ChartTheme {

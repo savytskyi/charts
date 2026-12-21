@@ -12,9 +12,8 @@ fixtures/render     golden render buffers used by chart-core tests
 build.sh            reproducible build + copy into the library, with a source-hash stamp
 ```
 
-The Rust core, browser renderer and deterministic render fixtures are original
-Savytskyi Research software by Kyrylo Savytskyi, licensed under
-[AGPL-3.0-only](../LICENSE). The WASM and its JavaScript and TypeScript bindings
+Kyrylo Savytskyi's original Rust core, browser renderer and deterministic
+render fixtures are licensed under [MIT](../LICENSE). The WASM and its JavaScript and TypeScript bindings
 are generated from this workspace. The generated output includes Rust toolchain
 and WASM support code. Preserve the [third-party notices](../THIRD_PARTY_NOTICES.md)
 with the source and build output. License texts are in [licenses](../licenses).
@@ -64,5 +63,5 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo fmt --all --check
 ```
 
-The frontend tests (`cd frontend && npm test`) load the built `.wasm` headless and exercise the candlestick core,
+The package tests (`npm test` from the repository root) load the built `.wasm` in Node and exercise the candlestick core,
 including time ↔ x, visible-range fitting and the linked crosshair.

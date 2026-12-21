@@ -1,3 +1,7 @@
+/*! Copyright (c) 2026 Kyrylo Savytskyi
+ * SPDX-License-Identifier: MIT
+ */
+
 /* Import alongside styles.css in apps without Research's chart utilities. */
 @tailwind base;
 @tailwind utilities;

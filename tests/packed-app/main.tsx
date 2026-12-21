@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import { createRoot } from 'react-dom/client'
 import { OhlcvChart, RowsChart, type OhlcvDataset } from '@savytskyi/charts'
 import { MarketDepthCanvas, type Heatmap } from '@savytskyi/charts/market-depth'

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Vertical price scale: price ↔ y for linear, log and percent modes; autoscale;
 //! manual range after axis drag.
 //!

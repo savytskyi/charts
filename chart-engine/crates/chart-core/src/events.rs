@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Discrete release events on the price chart (v1: quarterly earnings, ADR-005).
 //!
 //! STABLE CONTRACT (series model, additive in ADR-005). `domain` converts

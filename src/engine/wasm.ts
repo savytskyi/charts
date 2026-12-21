@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Loads the chart engine WASM module once per page. Browser: fetched by URL (bundled by Vite). Node tests:
 // `loadEngineSync` with the file's bytes. A failed load is not cached, so a later chart can retry. The module is
 // built from chart-engine/ (chart-engine/build.sh) and committed under ./wasm/ with its BUILD_INFO.json stamp.

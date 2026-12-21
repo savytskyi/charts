@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 //! Level-of-detail pyramid over OHLCV columns: O(log n) price extents for
 //! autoscale and O(buckets on screen) render buckets at any zoom level.
 //!

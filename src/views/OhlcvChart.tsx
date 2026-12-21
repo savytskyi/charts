@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // React host for the engine's candlestick chart (engine/controller/chart-controller.ts). React mounts the canvases and
 // owns discrete settings; the controller owns input, frames and the core (React is never in the per-frame path).
 //

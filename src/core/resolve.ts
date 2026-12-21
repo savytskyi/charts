@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // ChartConfig + loaded datasets → what an engine draws. Pure (no React), so every rule here is unit-tested.
 
 import { canonicalUnit } from './format.js'

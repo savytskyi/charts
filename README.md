@@ -1,8 +1,12 @@
 # Savytskyi Charts
 
-Canvas and WebAssembly charts for React 19.2 or newer. This discussion-stage
-package retains AGPL-3.0-only licensing pending review of any rights needed
-for an MIT release. See [Third-party notices](THIRD_PARTY_NOTICES.md).
+Canvas and WebAssembly charts for React 19.2 or newer. The original Charts
+code is available under the [MIT License](LICENSE).
+See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled components.
+
+```sh
+npm install --save-exact @savytskyi/charts@0.1.0
+```
 
 ```tsx
 import { RowsChart } from '@savytskyi/charts'
@@ -18,7 +22,7 @@ export function Example() {
 }
 ```
 
-[API and prepared Market Depth data](docs/api.md)
+[API and prepared Market Depth data](https://github.com/savytskyi/charts/blob/v0.1.0/docs/api.md)
 
 ## Local development
 

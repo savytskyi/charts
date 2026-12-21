@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Wheel/trackpad normalization (approved: vertical zooms, horizontal or shift+wheel pans,
 // ctrl+wheel = trackpad pinch). Avoids fragile mouse-vs-trackpad detection: both devices
 // zoom with vertical deltas; trackpads pan with horizontal swipes.

@@ -1,3 +1,7 @@
+/*! Copyright (c) 2026 Kyrylo Savytskyi
+ * SPDX-License-Identifier: MIT
+ */
+
 html { background: #111214; color: #e5e7eb; font: 14px system-ui, sans-serif; }
 body { margin: 0; }
 main { width: min(1120px, 100%); margin: auto; padding: 18px; }

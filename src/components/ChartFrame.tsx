@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 import type { ReactNode } from 'react'
 import { ErrorState, LoadingState, NoData } from './presentation.js'
 import type { DataQuality } from '../core/types.js'

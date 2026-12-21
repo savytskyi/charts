@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Canvas needs concrete colors. Use the same neutral palette as the dashboard and keep data colors independent.
 
 const base = {

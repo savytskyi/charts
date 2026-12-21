@@ -1,13 +1,17 @@
 {
   "name": "@savytskyi/charts",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "description": "Canvas and WebAssembly charts for React",
   "repository": {
     "type": "git",
     "url": "https://github.com/savytskyi/charts.git"
   },
-  "license": "AGPL-3.0-only",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

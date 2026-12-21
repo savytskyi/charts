@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Kyrylo Savytskyi
+// SPDX-License-Identifier: MIT
+
 // Monthly return statistics of one series (Platform research-widgets `monthlyReturnStatistics`, computed here instead
 // of by a producer): each calendar month's % change from the previous month's last observation to its own last
 // observation, the historical distribution of that return over a window of completed years (with optional excluded
