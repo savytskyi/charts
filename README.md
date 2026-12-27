@@ -1,19 +1,15 @@
 # Savytskyi Charts
+![Animated phosphor chart with scrolling synthetic candlesticks, volume, moving averages, and market depth](docs/images/retro-charts.gif)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
 ![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)
 ![WebAssembly](https://img.shields.io/badge/WebAssembly-654FF0?logo=webassembly&logoColor=white)
-
 [![npm version](https://img.shields.io/npm/v/%40savytskyi%2Fcharts)](https://www.npmjs.com/package/@savytskyi/charts)
 [![MIT license](https://img.shields.io/badge/license-MIT-3b8260)](LICENSE)
 [![Check Charts](https://github.com/savytskyi/charts/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/savytskyi/charts/actions/workflows/check.yml)
 
-Interactive Canvas charts for React, with a Rust/WebAssembly engine for time-series, financial, statistical, and matrix views. Render historical order-book liquidity alongside price and executed trades with the separate Market Depth entry point.
-
-![Historical Market Depth for a synthetic instrument with cyan bid liquidity, amber ask liquidity, a last-trade trace and size-scaled trade bubbles](docs/images/market-depth.webp)
-
-Three synthetic trading days. Bubble area reflects trade size. The vertical gap marks missing coverage, and the narrow bands at the plot edges show partial and verified coverage.
+Interactive Canvas charts for React, with a Rust/WebAssembly engine for time-series, financial, statistical, and matrix views. 
 
 [API guide](docs/api.md) · [Run the interactive gallery](#interactive-gallery) · [Changelog](CHANGELOG.md) · [Benchmarks](docs/benchmarks.md)
 
@@ -92,6 +88,10 @@ export function FinancialCharts() {
 ```
 
 ### Market Depth
+
+Render historical order-book liquidity alongside price and executed trades with the separate Market Depth entry point.
+
+![Historical Market Depth for a synthetic instrument with cyan bid liquidity, amber ask liquidity, a last-trade trace and size-scaled trade bubbles](docs/images/market-depth.webp)
 
 Supply a `DepthProvider` that returns a prepared frame for the requested time and price windows. Each frame has two row-major `Float32Array` planes in one buffer for bid and ask quantities, plus coverage and optional trade or price data. Keep the provider stable for an instrument so viewport requests can share cached frames.
 
