@@ -1,8 +1,12 @@
 # Savytskyi Charts
 
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)
+![WebAssembly](https://img.shields.io/badge/WebAssembly-654FF0?logo=webassembly&logoColor=white)
+
 [![npm version](https://img.shields.io/npm/v/%40savytskyi%2Fcharts)](https://www.npmjs.com/package/@savytskyi/charts)
 [![MIT license](https://img.shields.io/badge/license-MIT-3b8260)](LICENSE)
-[![TypeScript declarations included](https://img.shields.io/badge/TypeScript-declarations-3178c6)](docs/api.md)
 [![Check Charts](https://github.com/savytskyi/charts/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/savytskyi/charts/actions/workflows/check.yml)
 
 Interactive Canvas charts for React, with a Rust/WebAssembly engine for time-series, financial, statistical, and matrix views. Render historical order-book liquidity alongside price and executed trades with the separate Market Depth entry point.
