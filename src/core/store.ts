@@ -20,18 +20,24 @@ export interface StoreSnapshot {
 }
 
 function readRaw(storage: StorageLike): unknown[] {
-  try {
-    const parsed = JSON.parse(storage.getItem(STORE_KEY) || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
+  const value = storage.getItem(STORE_KEY)
+  if (value === null) return []
+  const parsed: unknown = JSON.parse(value)
+  if (!Array.isArray(parsed)) throw new TypeError('Expected an array of saved charts')
+  return parsed
 }
 
+/** Loading is best effort. Mutations must read the original entries successfully before writing. */
 export function loadSaved(storage: StorageLike): StoreSnapshot {
+  let entries: unknown[]
+  try {
+    entries = readRaw(storage)
+  } catch {
+    return { charts: [], invalid: [] }
+  }
   const charts: ChartConfig[] = []
   const invalid: unknown[] = []
-  for (const raw of readRaw(storage)) {
+  for (const raw of entries) {
     const result = parseChartConfig(raw)
     if (result.ok) charts.push(result.config)
     else invalid.push(raw)
@@ -39,13 +45,14 @@ export function loadSaved(storage: StorageLike): StoreSnapshot {
   return { charts, invalid }
 }
 
-/** Inserts or replaces by id. */
+/** Inserts or replaces by id. Throws if the existing store cannot be read or decoded. */
 export function saveChart(storage: StorageLike, config: ChartConfig): StoreSnapshot {
   const raw = readRaw(storage).filter(r => !(typeof r === 'object' && r !== null && (r as { id?: unknown }).id === config.id))
   storage.setItem(STORE_KEY, JSON.stringify([...raw, config]))
   return loadSaved(storage)
 }
 
+/** Removes by id. Throws if the existing store cannot be read or decoded. */
 export function removeChart(storage: StorageLike, id: string): StoreSnapshot {
   const raw = readRaw(storage).filter(r => !(typeof r === 'object' && r !== null && (r as { id?: unknown }).id === id))
   storage.setItem(STORE_KEY, JSON.stringify(raw))
