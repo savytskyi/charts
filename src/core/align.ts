@@ -126,8 +126,8 @@ export function alignSeries(inputs: readonly AlignInput[]): Aligned {
   const all = new Set<number>()
   for (const { series } of inputs) for (const t of series.time) all.add(t)
   const time = [...all].sort((a, b) => a - b)
-  const geometry: Aligned['geometry'] = {}
-  const asOf: Aligned['asOf'] = {}
+  const geometry: Aligned['geometry'] = Object.create(null)
+  const asOf: Aligned['asOf'] = Object.create(null)
   for (const { key, series } of inputs) {
     const gap = contiguous(series)
     const g: Array<number | null> = new Array(time.length).fill(null)
@@ -166,10 +166,10 @@ export function downsampleRows(aligned: Aligned, from: number, to: number, targe
   if (n <= target * 2 || target < 1) return Array.from({ length: Math.max(0, n) }, (_, i) => from + i)
   const keys = Object.keys(aligned.geometry)
   const keep = new Set<number>()
-  const size = n / target
+  // Multiply before dividing so the final bucket ends exactly at to.
   for (let b = 0; b < target; b++) {
-    const lo = from + Math.floor(b * size)
-    const hi = Math.min(to, from + Math.floor((b + 1) * size))
+    const lo = from + Math.floor(b * n / target)
+    const hi = Math.min(to, from + Math.floor((b + 1) * n / target))
     if (lo >= hi) continue
     keep.add(lo)
     keep.add(hi - 1)
