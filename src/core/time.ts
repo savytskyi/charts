@@ -79,7 +79,14 @@ export function lowerBound(times: readonly number[], t: number): number {
 
 /** Index of the last time <= t (-1 when none). */
 export function atOrBefore(times: readonly number[], t: number): number {
-  return lowerBound(times, t + 1) - 1
+  let lo = 0
+  let hi = times.length
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1
+    if (times[mid] <= t) lo = mid + 1
+    else hi = mid
+  }
+  return lo - 1
 }
 
 /**

@@ -7,7 +7,7 @@
 
 import type { Aligned } from './align.js'
 import { formatValue } from './format.js'
-import { formatTimeLabel, lowerBound } from './time.js'
+import { atOrBefore, formatTimeLabel } from './time.js'
 import type { Frequency, SeriesDataset, TimeBasis } from './types.js'
 
 export interface AsOfSeries {
@@ -30,11 +30,8 @@ export function asOfReading(time: number, aligned: Aligned, series: readonly AsO
   title: string;
   rows: AsOfRow[]
 } | null {
-  if (!aligned.time.length) return null
-  // Grid row at or before the cursor (the cursor never reads a later observation).
-  let g = lowerBound(aligned.time, time)
-  if (g >= aligned.time.length || aligned.time[g] > time) g -= 1
-  if (g < 0) g = 0
+  const g = atOrBefore(aligned.time, time)
+  if (g < 0) return null
   return {
     title: formatTimeLabel(aligned.time[g], frequency, basis, timezone),
     rows: series.map(s => {
