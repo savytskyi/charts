@@ -29,6 +29,7 @@ createRoot(document.getElementById('root')!).render(<main className="savytskyi-c
   }} />
   <RowsChart rows={time.map((date, i) => ({ date, value: open[i] }))} x={{ kind: 'time', value: 'date' }}
     series={[{ id: 'value', label: 'Value', value: 'value' }]} />
-  <OhlcvChart data={data} brush />
+  {/* An incomplete second bar must not consume a navigator slot. */}
+  <OhlcvChart data={{ ...data, close: data.close.map((v, i) => i === 1 ? null : v) }} brush />
   <MarketDepthCanvas data={depth} values={Float32Array.of(15, 2, 11, 40, 100, 25, 4, 6)} />
 </main>)
