@@ -3,6 +3,7 @@
 
 // History navigator (from Platform research-widgets/src/history-brush.ts): two sliders select observation bounds
 // while the chart keeps owning its viewport, so wheel and drag navigation and the sliders stay in step.
+import { atOrBefore, lowerBound } from "../../core/time.js"
 import type { VisibleTimeRange } from "../link.js"
 
 interface HistoryViewport {
@@ -49,10 +50,9 @@ export function mountHistoryBrush(plot: HTMLElement, dates: readonly number[], c
   signal.addEventListener("abort", () => brush.remove(), { once: true })
   function sync() {
     const [from, to] = chart.view().visibleTimeMs
-    const first = dates.findIndex(date => date >= from)
-    let last = dates.length - 1
-    while (last >= 0 && dates[last]! > to) last--
-    const startIndex = first < 0 ? lastIndex - 1 : Math.min(first, lastIndex - 1)
+    // Dates are strictly increasing. Keep an exact right endpoint inclusive.
+    const startIndex = Math.min(lowerBound(dates, from), lastIndex - 1)
+    const last = atOrBefore(dates, to)
     const endIndex = Math.max(last, startIndex + 1)
     for (const [{ slider, date }, index] of [[start, startIndex], [end, endIndex]] as const) {
       slider.value = String(index)
