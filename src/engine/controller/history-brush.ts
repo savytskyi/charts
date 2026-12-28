@@ -7,6 +7,7 @@ import { atOrBefore, lowerBound } from "../../core/time.js"
 import type { VisibleTimeRange } from "../link.js"
 
 interface HistoryViewport {
+  fullRange?: VisibleTimeRange;
   view(): { visibleTimeMs: VisibleTimeRange };
   setVisibleTimeRange(range: VisibleTimeRange): void;
 }
@@ -26,7 +27,7 @@ export function mountHistoryBrush(plot: HTMLElement, dates: readonly number[], c
   title.textContent = "History navigator"
   brush.append(title)
   const lastIndex = dates.length - 1
-  const fullRange = chart.view().visibleTimeMs
+  const fullRange = chart.fullRange ?? chart.view().visibleTimeMs
   const from = (index: number) => index === 0 ? fullRange[0] : dates[index]!
   const to = (index: number) => index === lastIndex ? fullRange[1] : dates[index]!
   function handle(name: string) {

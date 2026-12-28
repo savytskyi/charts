@@ -163,9 +163,14 @@ export function OhlcvChart({ data, priceScale = 'linear', height = 420, sync, le
     const el = host.current
     if (!controller || !loaded || !brush || !el || !brushHost.current) return
     const abort = new AbortController()
-    const dates = data.time.filter(Number.isFinite)
+    // The first viewport can still be unsized. Reset to the loaded bars, excluding
+    // incomplete rows that have no slot in the engine.
+    const dates = Array.from(barTimes.current)
+    if (dates.length < 2) return
+    const fullRange = [dates[0], dates[dates.length - 1]] as const
     const viewport = {
-      view: () => ({ visibleTimeMs: controller.visibleTimeRange() ?? ([dates[0], dates[dates.length - 1]] as const) }),
+      fullRange,
+      view: () => ({ visibleTimeMs: controller.visibleTimeRange() ?? fullRange }),
       setVisibleTimeRange: (r: VisibleTimeRange) => controller.setVisibleTimeRange(r),
     }
     const sync = mountHistoryBrush(el, dates, viewport, abort.signal, brushHost.current)
