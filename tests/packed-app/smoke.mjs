@@ -41,6 +41,25 @@ try {
     return canvases.length >= 5 && depth?.getContext('2d').getImageData(70 * devicePixelRatio, 20 * devicePixelRatio, 1, 1).data[3] === 255
   }, depthLabel)
   await page.waitForFunction(label => document.querySelector(`canvas[aria-label="${label}"]`)?.tradeBubbles > 0, depthLabel)
+  if (!gallery) {
+    const navigator = page.getByRole('group', { name: 'History navigator' })
+    const start = navigator.getByRole('slider', { name: /Start date/ })
+    const end = navigator.getByRole('slider', { name: /End date/ })
+    await start.waitFor()
+    assert.equal(await start.inputValue(), '0')
+    assert.equal(await end.inputValue(), '29')
+    await start.press('ArrowRight')
+    // The controller applies each viewport change on the next animation frame.
+    await navigator.locator('input[aria-valuetext="2026-01-02"]').waitFor()
+    await end.press('ArrowLeft')
+    await navigator.locator('input[aria-valuetext="2026-01-29"]').waitFor()
+    assert.equal(await start.inputValue(), '1')
+    assert.equal(await end.inputValue(), '28')
+    await navigator.getByRole('button', { name: 'Reset history navigator' }).click()
+    await navigator.locator('input[aria-valuetext="2026-01-01"]').waitFor()
+    assert.equal(await start.inputValue(), '0')
+    assert.equal(await end.inputValue(), '29')
+  }
   if (gallery) {
     await page.getByRole('combobox', { name: 'Price overlay' }).selectOption('candles')
     await page.getByRole('checkbox', { name: 'Executed trades' }).uncheck()

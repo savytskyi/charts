@@ -25,6 +25,6 @@ const depth: Heatmap = {
 createRoot(document.getElementById('root')!).render(<main className="savytskyi-charts">
   <RowsChart rows={time.map((date, i) => ({ date, value: open[i] }))} x={{ kind: 'time', value: 'date' }}
     series={[{ id: 'value', label: 'Value', value: 'value' }]} />
-  <OhlcvChart data={data} />
+  <OhlcvChart data={data} brush />
   <MarketDepthCanvas data={depth} values={Float32Array.of(15, 2, 11, 40, 100, 25, 4, 6)} />
 </main>)
