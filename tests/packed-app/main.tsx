@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { createRoot } from 'react-dom/client'
-import { OhlcvChart, RowsChart, type OhlcvDataset } from '@savytskyi/charts'
+import { ConfiguredDatasetChart, OhlcvChart, RowsChart, type OhlcvDataset } from '@savytskyi/charts'
 import { MarketDepthCanvas, type Heatmap } from '@savytskyi/charts/market-depth'
 import '@savytskyi/charts/styles.css'
 import '@savytskyi/charts/standalone.css'
@@ -23,6 +23,10 @@ const depth: Heatmap = {
   trade_points: [[86400, 71, 1, 100]],
 }
 createRoot(document.getElementById('root')!).render(<main className="savytskyi-charts">
+  <ConfiguredDatasetChart datasets={[data]} config={{
+    version: 1, id: 'controls', title: 'Configured candles', kind: 'ohlcv',
+    series: [{ dataset: data.meta.id }], range: 'MAX',
+  }} />
   <RowsChart rows={time.map((date, i) => ({ date, value: open[i] }))} x={{ kind: 'time', value: 'date' }}
     series={[{ id: 'value', label: 'Value', value: 'value' }]} />
   <OhlcvChart data={data} brush />
