@@ -197,7 +197,24 @@ The override supports HMR with the same package imports as production. The path 
 
 ### Contributing
 
-Open an issue or pull request with a minimal synthetic example. For rendering changes, include a screenshot or reproduction in the gallery. Run `npm run typecheck`, `npm test`, and `npm run build:gallery` before submitting. See the [engine build guide](chart-engine/README.md) for Rust changes and the [release guide](docs/release.md) for package verification.
+Open an issue or pull request with a minimal synthetic example. For rendering changes, include a screenshot or reproduction in the gallery.
+
+After `npm ci`, run the same frontend checks as CI on Windows (Node.js 22.12.0) and Linux (Node.js 24).
+
+```sh
+npm run typecheck
+npm test
+npm run build:gallery
+```
+
+For browser coverage, run these additional commands in Bash on macOS or Linux. The script installs the npm tarball in a temporary React app and tests it in Chromium. It also checks the gallery when `dist-gallery/index.html` exists, so rebuild the gallery after edits.
+
+```sh
+npx playwright install chromium
+bash scripts/test-pack.sh
+```
+
+See the [engine build guide](chart-engine/README.md) for Rust changes and the [release guide](docs/release.md) for package verification.
 
 ## License
 
