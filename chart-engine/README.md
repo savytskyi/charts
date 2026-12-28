@@ -28,14 +28,15 @@ latest member.
 
 ## Build
 
-Rust 1.100.0 and the `wasm32-unknown-unknown` target are pinned by `rust-toolchain.toml`. From `chart-engine/`,
+Rust 1.100.0 and the `wasm32-unknown-unknown` target are pinned by `rust-toolchain.toml`.
+Run all build commands from `chart-engine/`. First,
 install the CLI that matches the workspace's wasm-bindgen version with
 `cargo install wasm-bindgen-cli --version 0.2.130 --locked`.
 
 ```sh
-chart-engine/build.sh            # rebuild only if the sources changed (no-op otherwise)
-chart-engine/build.sh --check    # exit 1 if the committed WASM is stale (CI / pre-commit)
-chart-engine/build.sh --force    # rebuild unconditionally
+./build.sh            # rebuild only if the sources changed (no-op otherwise)
+./build.sh --check    # exit 1 if the committed WASM is stale (CI / pre-commit)
+./build.sh --force    # rebuild unconditionally
 ```
 
 `build.sh` hashes itself, `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` and every `crates/**/*.rs|Cargo.toml`; when the
@@ -48,8 +49,8 @@ and producer sections, whose symbol hashes and tool metadata can vary by host. I
 toolchain, verify a rebuild against the checked-in output with:
 
 ```sh
-chart-engine/build.sh --force
-git diff --exit-code -- src/engine/wasm/
+./build.sh --force
+git diff --exit-code -- ../src/engine/wasm/
 ```
 
 Cargo writes only to `chart-engine/target/` (ignored by git).
