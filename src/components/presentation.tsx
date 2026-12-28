@@ -54,7 +54,7 @@ export function ChartRangeControl<T extends string>({
   label: string
 }) {
   return (
-    <div className="flex max-w-full gap-1 overflow-x-auto rounded-panel border border-edge bg-ink/60 p-1" aria-label={label}>
+    <div role="group" className="flex max-w-full gap-1 overflow-x-auto rounded-panel border border-edge bg-ink/60 p-1" aria-label={label}>
       {options.map((option) => (
         <button
           key={option.value}

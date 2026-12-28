@@ -65,6 +65,19 @@ try {
     await page.mouse.dblclick(box.x + box.width - 20, box.y + box.height * .45)
     await page.getByText('Updating view', { exact: true }).waitFor({ state: 'hidden' })
   }
+  if (!gallery) {
+    const chart = page.getByRole('region', { name: 'Configured candles' })
+    const range = chart.getByRole('group', { name: 'Chart time range' })
+    const scale = chart.getByRole('group', { name: 'Price scale' })
+    const all = range.getByRole('button', { name: 'All', exact: true })
+    const linear = scale.getByRole('button', { name: 'Linear' })
+    const log = scale.getByRole('button', { name: 'Log' })
+    assert.equal(await linear.getAttribute('aria-pressed'), 'true')
+    await log.press('Space')
+    assert.equal(await log.getAttribute('aria-pressed'), 'true')
+    assert.equal(await linear.getAttribute('aria-pressed'), 'false')
+    assert.equal(await all.getAttribute('aria-pressed'), 'true')
+  }
   await page.setViewportSize({ width: 390, height: 800 })
   await page.waitForFunction(label => document.querySelector(`canvas[aria-label="${label}"]`).getBoundingClientRect().width <= 390, depthLabel)
   assert.ok(assets.some(([url, status]) => url.endsWith('.wasm') && status === 200), JSON.stringify(assets))
