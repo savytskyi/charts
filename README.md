@@ -197,6 +197,20 @@ LOCAL_CHARTS_PATH=../../charts npm run dev
 
 The override supports HMR with the same package imports as production. The path is relative to `frontend/` and can also be set in `frontend/.env.local`. Type checking uses installed package declarations. Production builds use the locked npm artifact. [Charting ownership and agent guidance](AGENTS.md)
 
+## 📜 Project History
+
+Charts originated as part of the Savytskyi Research platform, where financial data visualization required specialized components for market data, time series, and market depth.
+
+These components were subsequently extracted and developed into an independent React charting library that can be used outside the original research platform.
+
+| Period | Milestone |
+| :--- | :--- |
+| Internal development | Charting components developed within Savytskyi Research |
+| 2026 | Extraction into an independent reusable library |
+| December 2026 | Public open-source release |
+
+The repository creation date reflects the release of Charts as a standalone library rather than the beginning of its underlying development.
+
 ### Contributing
 
 Open an issue or pull request with a minimal synthetic example. For rendering changes, include a screenshot or reproduction in the gallery.
