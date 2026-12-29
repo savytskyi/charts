@@ -11,7 +11,7 @@
 
 Interactive Canvas charts for React, with a Rust/WebAssembly engine for time-series, financial, statistical, and matrix views. 
 
-[API guide](docs/api.md) · [Run the interactive gallery](#interactive-gallery) · [Changelog](CHANGELOG.md) · [Benchmarks](docs/benchmarks.md)
+[Website](https://charts.savytskyi.com) · [API guide](docs/api.md) · [Run the interactive gallery](#interactive-gallery) · [Changelog](CHANGELOG.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Gallery
 
