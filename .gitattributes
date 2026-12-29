@@ -1,2 +1,6 @@
 /licenses/NotoSans-OFL.txt whitespace=-blank-at-eol
 /licenses/rust-standard-library/COPYRIGHT-library.html binary
+
+# GitHub language statistics: count only handwritten source.
+/licenses/** linguist-vendored
+/src/engine/wasm/** linguist-generated
