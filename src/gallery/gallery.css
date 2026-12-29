@@ -24,6 +24,8 @@ code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-si
 .intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 14px; }
 .intro p { color: #b4b9c1; }
 .install { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border: 1px solid #2b2e32; border-radius: 6px; background: #181a1d; }
+/* Keep the static section below off screen until the playground mounts, so it does not jump. */
+#root:not(:has(.playground)) { min-height: 100vh; }
 .playground { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 20px; }
 .example-list { display: grid; align-content: start; gap: 12px; }
 .example-list h2 { margin-bottom: 2px; color: #a3a9b2; font-size: 12px; font-weight: 500; }
