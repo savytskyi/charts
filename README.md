@@ -175,6 +175,8 @@ npm ci
 npm run dev
 ```
 
+The home page shows one example at a time and keeps it in the URL, such as `#linked` or `#market-depth`. Open `/?all` to mount every example on one page. Each `src/gallery/*.example.tsx` file supplies both a live example and its Code tab, so use public package imports there. See [playground hosting](docs/playground.md) for the static build.
+
 Regenerate the gallery images with Chromium and the bundled synthetic fixtures.
 
 ```sh
@@ -182,7 +184,7 @@ npx playwright install chromium
 npm run screenshots
 ```
 
-Set `CHARTS_GALLERY_URL` to capture an already running standalone gallery. The script writes 2× WebP images to `docs/images/`.
+Set `CHARTS_GALLERY_URL` to capture an already running standalone gallery. The script writes 2× WebP images to `docs/images/` and the link preview to `public/social-preview.png`. Pass names such as `linked` or `social-preview` to limit the output.
 
 ### Develop alongside Research
 
@@ -207,7 +209,7 @@ npm test
 npm run build:gallery
 ```
 
-For browser coverage, run these additional commands in Bash on macOS or Linux. The script installs the npm tarball in a temporary React app and tests it in Chromium. It also checks the gallery when `dist-gallery/index.html` exists, so rebuild the gallery after edits.
+For browser coverage, run these additional commands in Bash on macOS or Linux. The script installs the npm tarball in a temporary React app and tests it in Chromium, including every playground example. It also checks the gallery when `dist-gallery/index.html` exists, so rebuild the gallery after edits.
 
 ```sh
 npx playwright install chromium

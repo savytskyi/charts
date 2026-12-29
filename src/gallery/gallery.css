@@ -2,20 +2,104 @@
  * SPDX-License-Identifier: MIT
  */
 
-html { background: #111214; color: #e5e7eb; font: 14px system-ui, sans-serif; }
+html { background: #111214; color: #e5e7eb; font: 14px/1.45 system-ui, sans-serif; scroll-padding-top: 8px; }
 body { margin: 0; }
-main { width: min(1120px, 100%); margin: auto; padding: 18px; }
-main > section { margin: 16px 0; padding: 12px; border: 1px solid #2b2e32; border-radius: 6px; background: #181a1d; }
-h1 { margin: 0 0 8px; }
-h2 { margin: 0 0 10px; font-size: 15px; }
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-block: 8px; }
-main .controls button, main select { background: #202226; border: 1px solid #626870; border-radius: 4px; padding: 5px 8px; color: inherit; }
-main[data-accent='blue'] { --color-accent: 59 130 246; --color-accent-text: 141 181 252; }
-main[data-accent='green'] { --color-accent: 34 197 94; --color-accent-text: 116 220 153; }
-main :is(input, select) { accent-color: rgb(var(--color-accent)); }
-main > [data-example] { margin: 16px 0; }
+a { color: #f3cb56; text-underline-offset: 2px; }
+main { box-sizing: border-box; max-width: 1356px; margin: auto; padding: 14px 18px 40px; }
+h1 { margin: 0; font-size: 20px; line-height: 1.25; }
+h2 { margin: 0; font-size: 15px; line-height: 1.35; }
+h3 { margin: 0; font-size: 14px; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+:is(a, button, select, input, summary, pre, [tabindex]):focus-visible { outline: 2px solid #f3cb56; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; padding: 8px 12px; background: #eab308; color: #111214; }
+.skip:focus { top: 8px; }
+
+/* Shell */
+.site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; max-width: 1356px; margin: auto; padding: 10px 18px; box-sizing: border-box; }
+.site-header a { color: #c9cdd3; text-decoration: none; }
+.site-header a:hover { color: #fff; }
+.site-header .brand { color: #f3cb56; font-weight: 600; }
+.site-header nav { display: flex; gap: 18px; }
+.intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; margin-bottom: 14px; }
+.intro p { color: #b4b9c1; }
+.install { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; border: 1px solid #2b2e32; border-radius: 6px; background: #181a1d; }
+.playground { display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 20px; }
+.example-list { display: grid; align-content: start; gap: 12px; }
+.example-list h2 { margin-bottom: 2px; color: #a3a9b2; font-size: 12px; font-weight: 500; }
+.example-list ul { margin: 0; padding: 0; list-style: none; }
+.example-list a { display: block; padding: 4px 8px; border-radius: 4px; color: #c9cdd3; font-size: 13px; line-height: 1.3; text-decoration: none; }
+.example-list a:hover { background: #202226; }
+.example-list a[aria-current] { background: rgb(var(--color-accent) / .14); color: rgb(var(--color-accent-text)); }
+.example-select { display: none; }
+
+/* Example panel */
+.chart-example { padding: 12px; border: 1px solid #2b2e32; border-radius: 6px; background: #181a1d; }
+.example-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.actions, .choices, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.controls { padding-block: 8px; }
+main :is(.controls button, .action, .install button, select) { min-height: 28px; padding: 4px 9px; border: 1px solid #626870; border-radius: 4px; background: #202226; color: inherit; font: inherit; font-size: 13px; }
+main :is(.controls button, .action, .install button):hover { background: #2c2f34; }
+main .action.primary { border-color: rgb(var(--color-accent)); color: rgb(var(--color-accent-text)); }
+main .action[aria-pressed='true'] { border-color: rgb(var(--color-accent)); color: rgb(var(--color-accent-text)); }
+main .hint { margin: 6px 0 8px; color: #b4b9c1; }
+.hint strong { color: rgb(var(--color-foreground)); font-weight: 600; }
+.colors { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.colors i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.loading { display: grid; place-content: center; min-height: 420px; color: #b4b9c1; }
+main .notice { margin-bottom: 10px; padding: 8px 12px; border: 1px solid #8a6d14; border-radius: 6px; background: #241f10; }
 .depth-plot { border-radius: 4px; background: rgb(var(--color-panel)); }
-html[data-theme='light'] [data-example='market-depth'] {
+main :is(input, select) { accent-color: rgb(var(--color-accent)); }
+
+/* Details */
+.details { margin-top: 14px; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #2b2e32; }
+main .tabs button { padding: 8px 14px; border-bottom: 2px solid transparent; color: #b4b9c1; }
+main .tabs button[aria-selected='true'] { border-bottom-color: rgb(var(--color-accent)); color: rgb(var(--color-accent-text)); }
+[role='tabpanel'] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 12px; }
+[role='tabpanel'] :is(p, li) { max-width: 75ch; }
+[role='tabpanel'] > ul { margin: 0; padding-left: 20px; }
+.source { margin: 0; border: 1px solid #2b2e32; border-radius: 6px; background: #181a1d; }
+.source figcaption { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #2b2e32; }
+.source figcaption > span { display: flex; align-items: center; gap: 12px; }
+pre { margin: 0; padding: 12px; overflow: auto; line-height: 1.5; }
+.source pre { max-height: 560px; }
+.api-entry { display: grid; gap: 6px; }
+.api-entry pre { padding: 8px 10px; border-radius: 4px; background: #181a1d; }
+.api-entry dl { margin: 0; }
+.api-entry dl div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid #2b2e32; }
+.api-entry dd { margin: 0; color: #c9cdd3; }
+.about { display: grid; gap: 12px; margin-top: 36px; padding-top: 20px; border-top: 1px solid #2b2e32; color: #c9cdd3; }
+.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+.about strong { color: #fff; }
+noscript img { max-width: 100%; height: auto; }
+
+@media (max-width: 900px) {
+  .playground { grid-template-columns: minmax(0, 1fr); }
+  .example-list { display: none; }
+  .example-select { display: grid; gap: 4px; margin-bottom: 10px; }
+  main .example-select select { width: 100%; min-height: 40px; }
+}
+@media (max-width: 480px) {
+  main { padding-inline: 10px; }
+  .site-header { padding-inline: 10px; }
+  .chart-example { padding: 8px; }
+  main .install { width: 100%; box-sizing: border-box; }
+  .install code { flex: 1; overflow-x: auto; white-space: nowrap; }
+  h1 { font-size: 18px; }
+}
+/* On touch screens, let vertical swipes that start on a plot scroll the page. Horizontal drags and pinches still reach
+   the chart. */
+@media (pointer: coarse) {
+  [data-example] [style*='touch-action'] { touch-action: pan-y !important; }
+  main :is(.controls button, .action, select) { min-height: 36px; }
+}
+
+/* Accents. Examples carry their own .savytskyi-charts wrapper, which would otherwise reset the tokens. */
+main[data-accent='blue'], main[data-accent='blue'] .savytskyi-charts { --color-accent: 59 130 246; --color-accent-text: 141 181 252; }
+main[data-accent='green'], main[data-accent='green'] .savytskyi-charts { --color-accent: 34 197 94; --color-accent-text: 116 220 153; }
+html[data-theme='light'] [data-example='market-depth'],
+html[data-theme='light'] [data-example='market-depth'] .savytskyi-charts {
   --color-ink: 240 244 248;
   --color-panel: 249 251 253;
   --color-edge: 193 204 215;
@@ -25,8 +109,16 @@ html[data-theme='light'] [data-example='market-depth'] {
   --color-foreground: 36 45 56;
   --color-accent-text: 133 83 11;
 }
-html[data-theme='light'] :is([data-example='market-depth'], [data-example='market-depth'] select, [data-example='market-depth'] button) {
+html[data-theme='light'] :is([data-example='market-depth'], [data-example='market-depth'] :is(select, button, .hint)) {
   color: rgb(var(--color-foreground));
   background: rgb(var(--color-panel));
   border-color: rgb(var(--color-edge));
 }
+
+/* ?all mode for tooling keeps the original gallery measurements. */
+html[data-mode='all'] { line-height: normal; }
+html[data-mode='all'] main { box-sizing: content-box; width: min(1120px, 100%); padding: 18px; }
+html[data-mode='all'] :is(.intro, .about) { display: none; }
+html[data-mode='all'] [data-example] { margin: 16px 0; }
+html[data-mode='all'] h2 { line-height: normal; }
+html[data-mode='all'] .chart-example { border: 0; }

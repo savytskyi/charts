@@ -7,7 +7,9 @@
     "allowImportingTsExtensions": false
   },
   "exclude": [
-    "src/gallery/main.tsx",
-    "src/gallery/depth-fixture.ts"
+    "src/gallery"
+  ],
+  "files": [
+    "src/gallery/fixtures.ts"
   ]
 }

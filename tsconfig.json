@@ -20,7 +20,18 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
-    "rootDir": "src"
+    "rootDir": "src",
+    "paths": {
+      "@savytskyi/charts": [
+        "./src/index.ts"
+      ],
+      "@savytskyi/charts/examples": [
+        "./src/gallery/fixtures.ts"
+      ],
+      "@savytskyi/charts/market-depth": [
+        "./src/market-depth/index.ts"
+      ]
+    }
   },
   "include": [
     "src"

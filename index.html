@@ -1,5 +1,66 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Savytskyi Charts</title></head>
-<body><div id="root"></div><script type="module" src="/src/gallery/main.tsx"></script></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savytskyi Charts · Interactive React charts</title>
+  <meta name="description" content="Interactive Canvas charts for React with a Rust/WebAssembly engine. Try candlesticks, time series, heatmaps and Market Depth with synthetic data, then copy the code.">
+  <meta name="theme-color" content="#111214">
+  <link rel="canonical" href="https://charts.savytskyi.com/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Savytskyi Charts">
+  <meta property="og:title" content="Interactive React charts for financial and time-series data">
+  <meta property="og:description" content="Try linked candlesticks, heatmaps and Market Depth in the browser, then copy the code.">
+  <meta property="og:url" content="https://charts.savytskyi.com/">
+  <meta property="og:image" content="https://charts.savytskyi.com/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Linked synthetic candlestick, volume and benchmark charts with a shared crosshair">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#examples">Skip to the examples</a>
+  <header class="site-header">
+    <a class="brand" href="/">Savytskyi Charts</a>
+    <nav aria-label="Site">
+      <a href="#examples">Examples</a>
+      <a href="https://github.com/savytskyi/charts/blob/main/docs/api.md">API</a>
+      <a href="https://www.npmjs.com/package/@savytskyi/charts">npm</a>
+      <a href="https://github.com/savytskyi/charts">GitHub</a>
+    </nav>
+  </header>
+  <main class="savytskyi-charts">
+    <div class="intro">
+      <div>
+        <h1>Interactive React charts for financial and time-series data</h1>
+        <p>Drawn with Canvas 2D and backed by a Rust/WebAssembly engine.</p>
+      </div>
+      <div class="install">
+        <code>npm install @savytskyi/charts</code>
+        <button type="button" data-copy="npm install @savytskyi/charts" aria-label="Copy install command" hidden>Copy</button>
+        <a href="https://github.com/savytskyi/charts/blob/main/LICENSE">MIT</a>
+        <span id="copy-status" class="sr-only" role="status"></span>
+      </div>
+    </div>
+    <div id="root">
+      <noscript>
+        <p>The live examples need JavaScript. This image shows the linked price, volume and benchmark example with synthetic data. Read the <a href="https://github.com/savytskyi/charts#install">install guide</a> for runnable code.</p>
+        <img src="/social-preview.png" width="1200" height="630" alt="Linked synthetic candlestick, volume and benchmark charts with a shared crosshair">
+      </noscript>
+    </div>
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">How rendering works</h2>
+      <div class="about-grid">
+        <p><strong>React</strong> hosts each chart and owns component state such as data, scale and series visibility.</p>
+        <p><strong>Canvas 2D</strong> paints the plot. TypeScript controllers handle pointer, wheel and keyboard input outside React's render cycle.</p>
+        <p><strong>Rust/WebAssembly</strong> prepares layout, geometry and level of detail, so a long history is reduced to what the plot can show.</p>
+        <p><strong>Market Depth</strong> takes a separate path. Your provider supplies a prepared raster, and a TypeScript Canvas renderer draws it with trades and price overlays.</p>
+      </div>
+      <p>The <a href="https://github.com/savytskyi/charts/blob/main/docs/benchmarks.md">engine benchmarks</a> are native Rust timings from one Apple M3 Max. They do not measure browser frame rates.</p>
+      <p><a href="https://github.com/savytskyi/charts/blob/main/docs/api.md">API guide</a> · <a href="https://github.com/savytskyi/charts">Source on GitHub</a> · <a href="https://github.com/savytskyi/research">Used in Savytskyi Research</a></p>
+    </section>
+  </main>
+  <script type="module" src="/src/gallery/main.tsx"></script>
+</body>
 </html>

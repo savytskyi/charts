@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Kyrylo Savytskyi
 // SPDX-License-Identifier: MIT
 
-import type { DepthProvider, Range, Trade } from '../market-depth/index.js'
-import { prng } from './fixtures.js'
+import type { DepthProvider, Range, Trade } from '@savytskyi/charts/market-depth'
+import { prng } from '@savytskyi/charts/examples'
 
 export const DAY = 86_400_000
 export const END = Date.UTC(2026, 0, 31)

@@ -27,7 +27,7 @@ try {
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   const wasm = page.waitForResponse(response => /\.wasm(?:\?|$)/.test(response.url()) && response.ok())
-  await page.goto(url)
+  await page.goto(new URL('?all', url).href)
   await wasm
   await page.evaluate(async () => {
     await document.fonts.load('12px "Noto Sans"')
@@ -38,7 +38,7 @@ try {
     main [data-example] h2 { font-size: 15px; letter-spacing: .01em; }
     [data-example="market-depth"] .depth-plot canvas { height: 520px !important; }
     [data-example] [role="status"], [data-example] legend, [data-example] .chart-history-brush,
-    [data-example="market-depth"] .controls, [data-example="linked"] > label,
+    [data-example="market-depth"] .controls, [data-example="linked"] .controls,
     [data-example] .oil-chart-engine:has(> [role="img"]) > :last-child { display: none; }
     html { scroll-behavior: auto !important; }
   ` })
@@ -93,6 +93,25 @@ try {
   await page.getByRole('combobox', { name: 'Theme' }).selectOption('light')
   await page.addStyleTag({ content: '[data-example="market-depth"] .depth-plot canvas { height: 300px !important; }' })
   await capture('market-depth', 'market-depth-light')
+  if (!selected.size || selected.has('social-preview')) {
+    const social = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: 'dark', reducedMotion: 'reduce' })
+    social.on('pageerror', error => errors.push(error.message))
+    await social.goto(new URL('/', url).href)
+    await social.addStyleTag({ content: `
+      .site-header nav, .install, .example-list, .example-head, .hint, .details, .about, [data-example] .controls,
+      [data-example] .chart-history-brush, [data-example] .oil-chart-engine:has(> [role="img"]) > :last-child { display: none !important; }
+      .site-header { padding: 18px 28px 0; font-size: 18px; } main { padding: 8px 28px !important; } h1 { font-size: 30px; }
+      .intro p { font-size: 17px; } .playground { grid-template-columns: minmax(0, 1fr); }
+    ` })
+    await social.locator('[data-example="linked"] [data-spacing="sessions"] canvas').first().waitFor()
+    await social.evaluate(() => document.fonts.ready)
+    const plot = social.getByRole('img', { name: /^Candlestick chart/ })
+    const box = await plot.boundingBox()
+    await plot.hover({ position: { x: box.width * .62, y: box.height * .4 } })
+    await social.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    await social.screenshot({ path: fileURLToPath(new URL('../public/social-preview.png', import.meta.url)), animations: 'disabled' })
+    console.log('public/social-preview.png')
+  }
   assert.deepEqual(errors, [])
 } finally {
   await browser?.close()

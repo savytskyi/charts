@@ -32,7 +32,7 @@ try {
       return arc.apply(this, args)
     }
   }, depthLabel)
-  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}`)
+  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}${gallery ? '/?all' : ''}`)
   const canvas = page.getByRole('img', { name: depthLabel })
   await canvas.waitFor()
   await page.waitForFunction(label => {
