@@ -3,6 +3,7 @@
   "version": "0.2.0",
   "private": false,
   "description": "Canvas and WebAssembly charts for React",
+  "homepage": "https://charts.savytskyi.com/",
   "repository": {
     "type": "git",
     "url": "https://github.com/savytskyi/charts.git"
