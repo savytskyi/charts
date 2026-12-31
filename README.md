@@ -213,25 +213,12 @@ The repository creation date reflects the release of Charts as a standalone libr
 
 ### Contributing
 
-Open an issue or pull request with a minimal synthetic example. For rendering changes, include a screenshot or reproduction in the gallery.
-
-After `npm ci`, run the same frontend checks as CI on Windows (Node.js 22.12.0) and Linux (Node.js 24).
-
-```sh
-npm run typecheck
-npm test
-npm run build:gallery
-```
-
-For browser coverage, run these additional commands in Bash on macOS or Linux. The script installs the npm tarball in a temporary React app and tests it in Chromium, including every playground example. It also checks the gallery when `dist-gallery/index.html` exists, so rebuild the gallery after edits.
-
-```sh
-npx playwright install chromium
-bash scripts/test-pack.sh
-```
-
-See the [engine build guide](chart-engine/README.md) for Rust changes and the [release guide](docs/release.md) for package verification.
+Open an issue or pull request with a minimal synthetic example. The checks to run and the terms for contributions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
+
+Commercial use is welcome, and proprietary applications may use Charts. You can host and modify it yourself. Keep the copyright and permission notices of the MIT License in copies. [Contributions](CONTRIBUTING.md#contribution-licensing) are accepted under MIT.
+
+Charts is maintained by [MOVA.IO d.o.o.](https://mova.io) Original author: Kyrylo Savytskyi. The license does not imply endorsement by them or grant rights to their trademarks.
 
 MIT. Copyright (c) 2026 Kyrylo Savytskyi. The bundle preserves notices for Rust and wasm-bindgen components, Noto Sans, and Tailwind CSS. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
